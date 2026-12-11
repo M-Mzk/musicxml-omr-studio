@@ -21,7 +21,20 @@ def main(argv=None) -> int:
     p_an.add_argument("file")
     p_an.add_argument("-o", "--out", default="issues.json",
                       help="where to write issues.json (default: ./issues.json)")
+    p_cmp = sub.add_parser("compare", help="event-level comparison vs a reference score")
+    p_cmp.add_argument("candidate")
+    p_cmp.add_argument("reference")
     args = parser.parse_args(argv)
+
+    if args.command == "compare":
+        from .application.services import compare_scores
+        r = compare_scores(args.candidate, args.reference)
+        print(f"events: candidate={r['candidate_events']} reference={r['reference_events']} "
+              f"TP={r['tp']} FP={r['fp']} FN={r['fn']}")
+        print(f"precision={r['precision']:.4f} recall={r['recall']:.4f} F1={r['f1']:.4f}")
+        for p, d in r["per_part"].items():
+            print(f"  part[{p}]: TP={d['tp']} FP={d['fp']} FN={d['fn']}")
+        return 0
 
     if args.command == "analyze":
         try:
