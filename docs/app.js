@@ -1,9 +1,18 @@
 "use strict";
-/* MusicXML OMR Studio — v2 direct-manipulation review demo.
-   - The sample MusicXML is parsed into an in-memory note model with exact
-     rational (fraction) durations in quarter notes — no float time axis.
+/* MusicXML OMR Studio — v3 "Paper" review demo on REAL experiment data.
+   - The staff shows EXP-001's real files, fetched from data/:
+     homr_raw.musicxml (homr 1.0.0 raw output, default), the OpenScore
+     reference, and the pipeline's corrected.musicxml — switchable via tabs.
+     The v2 self-composed sample survives only as an offline/file://
+     fallback model (EMBEDDED_MODEL below) when every fetch fails.
+   - MusicXML is parsed into an in-memory note model with exact rational
+     (fraction) durations in quarter notes — no float time axis. Divisions,
+     clefs (treble/alto/tenor/bass), key and time are read from each file.
    - The staff is rendered as real five-line notation with VexFlow (CDN);
      if the CDN fails, the v1 measure grid is shown as a fallback.
+   - The 4 measured QA issues of EXP-001 (from data/exp001_summary.json)
+     are listed as verdict cards; clicking one highlights its measure on
+     the staff with a chrome overlay (the notation itself is never tinted).
    - Notes on the staff are clickable and directly editable; every edit
      re-renders the staff, re-runs the QA checks (a JavaScript port of
      musicxml_qa/analyze.py) and refreshes the issue list live.
@@ -64,12 +73,19 @@ function typeLabel(n){ return n.type + ".".repeat(n.dots || 0); }
            tieStart, tieStop, slurStart:[num], slurStop:[num], staff, voice,
            lastPitch:{step,alter,octave}|null }                                */
 function mkNote(o){
-  return Object.assign({
+  const n = Object.assign({
     rest: false, chord: false, hidden: false,
     step: "C", alter: 0, octave: 4, type: "quarter", dots: 0, dur: F(1),
-    tieStart: false, tieStop: false, slurStart: [], slurStop: [],
+    tieStart: false, tieStop: false, slurStart: [], slurStop: [], slurs: null,
     staff: "1", voice: "1", lastPitch: null
   }, o);
+  /* Ordered slur events (document order, as the Python analyzer reads
+     them — a note can carry stop+start for a phrase boundary). Derived
+     from slurStart/slurStop when not supplied explicitly. */
+  if (!n.slurs)
+    n.slurs = [...n.slurStart.map(num => ({ type: "start", number: num })),
+               ...n.slurStop.map(num => ({ type: "stop", number: num }))];
+  return n;
 }
 function pitched(step, alter, octave, type, extra){
   return mkNote(Object.assign({ step, alter, octave, type, dur: typeQuarters(type, 0) }, extra || {}));
@@ -116,6 +132,60 @@ const EMBEDDED_MODEL = {
   ]
 };
 function buildEmbeddedModel(){ return JSON.parse(JSON.stringify(EMBEDDED_MODEL)); }
+
+/* ---------- v3: real EXP-001 data sources & part labels ----------
+   homr names every part "Voice"; the reference file carries the real
+   instrument names. When a file's part names are missing or all
+   identical, fall back to the canonical quartet labels by position
+   (which is exactly what the reference file says for P1..P4). */
+const CANONICAL_PART_NAMES = ["Violin 1", "Violin 2", "Viola", "Violoncello"];
+function normalizePartNames(model){
+  const names = model.parts.map(p => p.name);
+  const generic = names.every(n => !n || n === "Voice") || new Set(names).size < names.length;
+  model.parts.forEach((part, i) => {
+    part.displayName = (!generic && part.name) ? part.name
+      : (CANONICAL_PART_NAMES[i] || part.name || part.id);
+  });
+  return model;
+}
+function partLabel(part){ return part ? (part.displayName || part.name || part.id) : ""; }
+
+const SOURCES = {
+  omr:       { url: "data/homr_raw.musicxml",        file: "homr_raw.musicxml",
+               note: "表示中：homr_raw.musicxml（homr の生出力）。音符をクリックすると直接編集できます。" },
+  reference: { url: "data/reference_m1-8.musicxml",  file: "reference_m1-8.musicxml",
+               note: "表示中：reference_m1-8.musicxml（正解譜・OpenScore, CC0）。OMR 出力と見比べてください。" },
+  corrected: { url: "data/corrected.musicxml",       file: "corrected.musicxml",
+               note: "表示中：corrected.musicxml（制約ベース修正の出力。EXP-001 では変更 0 件・QA は 4 件のまま — 正直な実測です）。" }
+};
+
+/* Embedded fallback for data/exp001_summary.json (used on file:// or if
+   the fetch fails). Values copied exactly from
+   experiments/exp001_out/results.json — floats unrounded. */
+const EXP001_FALLBACK = {
+  experiment: "EXP-001",
+  omr: { engine: "homr", version: "1.0.0", status: "reused-existing", elapsed_seconds: null },
+  compare_raw: { candidate_events: 93, reference_events: 93, tp: 81, fp: 12, fn: 12,
+    precision: 0.8709677419354839, recall: 0.8709677419354839, f1: 0.8709677419354839 },
+  qa_raw: { issue_count: 4, issues: [
+    { id: "iss-e52048df7970", rule: "measure_fill_overlap", review_priority: "RED", repair_mode: "MANUAL",
+      location: { part: "P4", measure: "3", staff: "1", voice: "1", onset: "7/2" },
+      evidence: { expected_fill: "3", actual_fill: "7/2", difference: "1/2", printed_rests: 0, hidden_rests: 0 },
+      message: "Measure fill is 7/2 quarters, expected 3 (overlap of 1/2). Printed rests: 0; hidden rests: 0. Not auto-filled (DR-007)." },
+    { id: "iss-f00d01f5b25f", rule: "measure_fill_gap", review_priority: "RED", repair_mode: "MANUAL",
+      location: { part: "P4", measure: "4", staff: "1", voice: "1", onset: "2" },
+      evidence: { expected_fill: "3", actual_fill: "2", difference: "-1", printed_rests: 3, hidden_rests: 0 },
+      message: "Measure fill is 2 quarters, expected 3 (gap of 1). Printed rests: 3; hidden rests: 0. Not auto-filled (DR-007)." },
+    { id: "iss-46b266a4188d", rule: "measure_fill_overlap", review_priority: "RED", repair_mode: "MANUAL",
+      location: { part: "P4", measure: "5", staff: "1", voice: "1", onset: "7/2" },
+      evidence: { expected_fill: "3", actual_fill: "7/2", difference: "1/2", printed_rests: 3, hidden_rests: 0 },
+      message: "Measure fill is 7/2 quarters, expected 3 (overlap of 1/2). Printed rests: 3; hidden rests: 0. Not auto-filled (DR-007)." },
+    { id: "iss-a3302e557ae3", rule: "measure_fill_gap", review_priority: "RED", repair_mode: "MANUAL",
+      location: { part: "P4", measure: "6", staff: "1", voice: "1", onset: "2" },
+      evidence: { expected_fill: "3", actual_fill: "2", difference: "-1", printed_rests: 0, hidden_rests: 0 },
+      message: "Measure fill is 2 quarters, expected 3 (gap of 1). Printed rests: 0; hidden rests: 0. Not auto-filled (DR-007)." }
+  ] }
+};
 
 /* ---------- MusicXML parsing (browser DOMParser) ---------- */
 function parseScoreXml(xmlText){
@@ -167,6 +237,12 @@ function parseScoreXml(xmlText){
             (s.getAttribute("type") === "start" ? slurStart : slurStop).push(s.getAttribute("number") || "1");
           });
         }
+        /* slur events in document order (a note may stop one slur and
+           start the next — order decides, as in the Python analyzer) */
+        const slurs = [];
+        if (notations)
+          notations.querySelectorAll("slur").forEach(s =>
+            slurs.push({ type: s.getAttribute("type"), number: s.getAttribute("number") || "1" }));
         const p = nEl.querySelector("pitch");
         notes.push(mkNote({
           rest: !!nEl.querySelector("rest"),
@@ -179,7 +255,7 @@ function parseScoreXml(xmlText){
           dots: nEl.querySelectorAll("dot").length,
           dur,
           tieStart: tieTypes.has("start"), tieStop: tieTypes.has("stop"),
-          slurStart, slurStop,
+          slurStart, slurStop, slurs,
           staff: nEl.querySelector("staff")?.textContent || "1",
           voice: nEl.querySelector("voice")?.textContent || "1"
         }));
@@ -281,12 +357,14 @@ function runQA(model){
             { duration_quarters: fStr(note.dur), type: note.type, dots: note.dots, expected_quarters: fStr(expectedDur) },
             `Duration ${fStr(note.dur)} quarters does not match type '${note.type}' with ${note.dots} dot(s) (expected ${fStr(expectedDur)}).`));
         }
-        /* slurs (document order within the note: stops processed with starts as stored) */
-        for (const num of note.slurStart) openSlurs.set(num, [part.id, mnum, note.staff, note.voice, onset]);
-        for (const num of note.slurStop){
-          if (openSlurs.has(num)) openSlurs.delete(num);
+        /* slurs in document order (stop+start on one note is a phrase
+           boundary: the stop closes the old slur before the start opens
+           the new one — exactly as the Python analyzer processes them) */
+        for (const slur of note.slurs || []){
+          if (slur.type === "start") openSlurs.set(slur.number, [part.id, mnum, note.staff, note.voice, onset]);
+          else if (openSlurs.has(slur.number)) openSlurs.delete(slur.number);
           else issues.push(makeIssue("slur_stop_without_start", part.id, mnum, note.staff, note.voice, fStr(onset),
-            { slur_number: num }, `Slur stop (number ${num}) has no matching start.`));
+            { slur_number: slur.number }, `Slur stop (number ${slur.number}) has no matching start.`));
         }
         /* ties: stop is processed before start on the same note (as in the Python analyzer) */
         const pkey = note.rest ? null : [note.step, String(note.octave), String(note.alter)];
@@ -442,20 +520,25 @@ function serializeModel(model){
 
 /* ================= browser layer (DOM) ================= */
 const state = {
-  model: buildEmbeddedModel(),
+  model: normalizePartNames(buildEmbeddedModel()),
   issues: [], decisions: {}, selected: 0,
   selectedNote: null,   /* {partIdx, measureIdx, noteIdx} */
   editLog: [],
-  vfMap: []             /* rendered note groups -> model notes */
+  vfMap: [],            /* rendered note groups -> model notes */
+  measureBoxes: [],     /* {partIdx, partId, measure, div, x, width} per rendered measure */
+  source: "omr",        /* which of SOURCES is on the staff */
+  summary: EXP001_FALLBACK,
+  highlight: null,      /* {partId, measure} from a clicked EXP-001 issue */
+  activeIssueId: null
 };
 
 function priorityRank(p){ return { RED: 0, AMBER: 1, GREEN: 2 }[p] ?? 3; }
 function sortedIssues(){ return [...state.issues].sort((a, b) => priorityRank(a.review_priority) - priorityRank(b.review_priority)); }
 
-function pushLog(text){
+function pushLog(text, cls){
   state.editLog.push(text);
   const ol = document.getElementById("edit-log");
-  if (ol){ const li = document.createElement("li"); li.textContent = text; ol.appendChild(li); }
+  if (ol){ const li = document.createElement("li"); li.textContent = text; if (cls) li.className = cls; ol.appendChild(li); }
 }
 
 /* Re-run QA; when triggered by an edit, issues that vanished are logged as resolved. */
@@ -466,7 +549,7 @@ function recomputeIssues(fromEdit){
     const now = new Set(state.issues.map(i => i.id));
     for (const [id, iss] of before)
       if (!now.has(id))
-        pushLog(`解決: ${iss.rule} — ${iss.location.part} m.${iss.location.measure}（直接編集により解消）`);
+        pushLog(`解決: ${iss.rule} — ${iss.location.part} m.${iss.location.measure}（直接編集により解消）`, "resolved");
   }
   if (state.selected >= state.issues.length) state.selected = Math.max(0, state.issues.length - 1);
   renderBoxes(); renderIssues();
@@ -484,7 +567,7 @@ function renderGrid(){
   host.innerHTML = "";
   for (const part of state.model.parts){
     const div = document.createElement("div"); div.className = "part";
-    div.innerHTML = `<h3>${part.name} (${part.id})</h3>`;
+    div.innerHTML = `<h3>${partLabel(part)} (${part.id})</h3>`;
     for (const m of part.measures){
       const row = document.createElement("div"); row.className = "measure";
       row.innerHTML = `<span class="mnum">m.${m.number}</span>`;
@@ -512,7 +595,16 @@ function showFallback(reason){
 }
 
 /* ---------- VexFlow staff rendering with clickable notes ---------- */
-function clefName(part){ return part.attributes && part.attributes.clefSign === "F" ? "bass" : "treble"; }
+function clefName(part){
+  const a = part.attributes;
+  if (!a) return "treble";
+  if (a.clefSign === "F") return "bass";
+  if (a.clefSign === "C") return a.clefLine === 4 ? "tenor" : "alto";
+  return "treble";
+}
+const REST_KEY = { treble: "b/4", bass: "d/3", alto: "b/3", tenor: "d/4" };
+const KEY_SIG = { "-7": "Cb", "-6": "Gb", "-5": "Db", "-4": "Ab", "-3": "Eb", "-2": "Bb", "-1": "Bb",
+                  "0": "C", "1": "G", "2": "D", "3": "A", "4": "E", "5": "B", "6": "F#", "7": "C#" };
 const DUR_LETTER = { whole: "w", half: "h", quarter: "q", eighth: "8", "16th": "16", "32nd": "32", "64th": "64" };
 
 function groupNotes(notes){
@@ -530,7 +622,7 @@ function makeStaveNote(VF, part, measure, group){
   const durLetter = DUR_LETTER[first.type] || "q";
   let sn;
   if (first.rest){
-    sn = new VF.StaveNote({ clef, keys: [clef === "bass" ? "d/3" : "b/4"], duration: durLetter, type: "r" });
+    sn = new VF.StaveNote({ clef, keys: [REST_KEY[clef] || "b/4"], duration: durLetter, type: "r" });
   } else {
     const keys = group.idxs.map(i => {
       const n = measure.notes[i];
@@ -588,12 +680,11 @@ function attachClickHandlers(){
     }
     if (el){
       el.classList.add("vf-note");
-      if (entryIsSelected(entry)) el.classList.add("vf-selected");
       el.addEventListener("click", () => selectNote(entry.partIdx, entry.measureIdx, entry.noteIdxs[0]));
     } else {
       /* Fallback: transparent hit box over the note's staff position. */
       const box = document.createElement("div");
-      box.className = "note-hitbox" + (entryIsSelected(entry) ? " selected" : "");
+      box.className = "note-hitbox";
       const x = entry.staveNote.getAbsoluteX ? entry.staveNote.getAbsoluteX() : entry.x0;
       box.style.left = (x - 6) + "px";
       box.style.top = ((entry.stave.getYForLine ? entry.stave.getYForLine(0) : 30) - 28) + "px";
@@ -601,6 +692,39 @@ function attachClickHandlers(){
       box.title = "音符を選択";
       box.addEventListener("click", () => selectNote(entry.partIdx, entry.measureIdx, entry.noteIdxs[0]));
       entry.div.appendChild(box);
+    }
+  }
+}
+
+/* Chrome overlays on the sheet: measure highlight (from a clicked
+   EXP-001 issue) and the selection ring. The notation glyphs themselves
+   are never recolored — colour lives in the UI chrome only. */
+function drawOverlays(){
+  for (const box of state.measureBoxes){
+    if (state.highlight && box.partIdx === state.highlight.partIdx && String(box.measure) === String(state.highlight.measure)){
+      const hl = document.createElement("div");
+      hl.className = "measure-highlight";
+      hl.style.left = box.x + "px"; hl.style.width = box.width + "px";
+      hl.style.top = "16px"; hl.style.height = "118px";
+      box.div.appendChild(hl);
+      const tag = document.createElement("div");
+      tag.className = "measure-highlight-label";
+      tag.textContent = "RED · 要確認 m." + box.measure;
+      tag.style.left = (box.x + 6) + "px"; tag.style.top = "0px";
+      box.div.appendChild(tag);
+    }
+  }
+  const sel = state.selectedNote;
+  if (sel){
+    const entry = state.vfMap.find(e => e.partIdx === sel.partIdx && e.measureIdx === sel.measureIdx && e.noteIdxs.includes(sel.noteIdx));
+    if (entry){
+      const ring = document.createElement("div");
+      ring.className = "note-ring";
+      const x = entry.staveNote.getAbsoluteX ? entry.staveNote.getAbsoluteX() : entry.x0;
+      const top = entry.stave.getYForLine ? entry.stave.getYForLine(2) : 46;
+      ring.style.left = (x - 11) + "px"; ring.style.top = (top - 13) + "px";
+      ring.style.width = "26px"; ring.style.height = "26px";
+      entry.div.appendChild(ring);
     }
   }
 }
@@ -616,6 +740,7 @@ function vexFlowGlobal(){
   return null;
 }
 
+const MEASURES_PER_ROW = 4;
 function renderStaff(){
   const host = document.getElementById("staff");
   if (!host) return;
@@ -638,42 +763,60 @@ function renderStaff(){
     host.hidden = false;
     document.getElementById("staff-fallback").hidden = true;
     state.vfMap = [];
+    state.measureBoxes = [];
     state.model.parts.forEach((part, pi) => {
       const wrap = document.createElement("div"); wrap.className = "staff-part";
-      const title = document.createElement("h4"); title.textContent = `${part.name} (${part.id})`;
-      const div = document.createElement("div"); div.className = "staff-svg";
-      wrap.append(title, div); host.appendChild(wrap);
-      const widths = part.measures.map((_, mi) => mi === 0 ? 350 : 290);
-      const totalW = widths.reduce((a, b) => a + b, 0) + 10;
-      const renderer = new VF.Renderer(div, VF.Renderer.Backends.SVG);
-      renderer.resize(totalW, 175);
-      const ctx = renderer.getContext();
-      let x = 5;
-      part.measures.forEach((meas, mi) => {
-        const stave = new VF.Stave(x, 35, widths[mi]);
-        if (mi === 0){
-          stave.addClef(clefName(part));
-          if (part.attributes) stave.addTimeSignature(`${part.attributes.beats}/${part.attributes.beatType}`);
-        }
-        stave.setContext(ctx).draw();
-        const groups = groupNotes(meas.notes);
-        const vfNotes = groups.map(g => makeStaveNote(VF, part, meas, g));
-        const voice = new VF.Voice({
-          num_beats: part.attributes ? part.attributes.beats : 4,
-          beat_value: part.attributes ? part.attributes.beatType : 4
-        }).setStrict(false); /* defective measures must still render — QA flags them, the renderer must not */
-        voice.addTickables(vfNotes);
-        new VF.Formatter().joinVoices([voice]).format([voice], widths[mi] - 80);
-        voice.draw(ctx, stave);
-        drawTies(VF, ctx, meas, groups, vfNotes);
-        groups.forEach((g, gi) => state.vfMap.push({
-          partIdx: pi, measureIdx: mi, noteIdxs: g.idxs,
-          staveNote: vfNotes[gi], stave, div, x0: x + 50
-        }));
-        x += widths[mi];
-      });
+      const head = document.createElement("div"); head.className = "staff-head";
+      const first = part.measures.length ? part.measures[0].number : "1";
+      const last = part.measures.length ? part.measures[part.measures.length - 1].number : first;
+      head.innerHTML = `<span class="part"></span><span class="pg">m. ${first}–${last}</span>`;
+      head.querySelector(".part").textContent = `${partLabel(part)} (${part.id})`;
+      wrap.appendChild(head);
+      host.appendChild(wrap);
+      /* rows of MEASURES_PER_ROW measures, one SVG per row */
+      for (let rowStart = 0; rowStart < part.measures.length; rowStart += MEASURES_PER_ROW){
+        const rowMeasures = part.measures.slice(rowStart, rowStart + MEASURES_PER_ROW);
+        const widths = rowMeasures.map((_, ri) => (rowStart + ri === 0 ? 330 : 250));
+        const totalW = widths.reduce((a, b) => a + b, 0) + 10;
+        const div = document.createElement("div"); div.className = "staff-svg";
+        wrap.appendChild(div);
+        const renderer = new VF.Renderer(div, VF.Renderer.Backends.SVG);
+        renderer.resize(totalW, 150);
+        const ctx = renderer.getContext();
+        let x = 5;
+        rowMeasures.forEach((meas, ri) => {
+          const mi = rowStart + ri;
+          const stave = new VF.Stave(x, 28, widths[ri]);
+          if (mi === 0){
+            stave.addClef(clefName(part));
+            const sig = part.attributes ? KEY_SIG[String(part.attributes.fifths)] : null;
+            if (sig && part.attributes.hasKey){ try { stave.addKeySignature(sig); } catch (e) { /* decorative */ } }
+            if (part.attributes) stave.addTimeSignature(`${part.attributes.beats}/${part.attributes.beatType}`);
+          }
+          stave.setContext(ctx).draw();
+          state.measureBoxes.push({ partIdx: pi, measure: meas.number, div, x, width: widths[ri] });
+          const groups = groupNotes(meas.notes);
+          const vfNotes = groups.map(g => makeStaveNote(VF, part, meas, g));
+          if (vfNotes.length){
+            const voice = new VF.Voice({
+              num_beats: part.attributes ? part.attributes.beats : 4,
+              beat_value: part.attributes ? part.attributes.beatType : 4
+            }).setStrict(false); /* defective measures must still render — QA flags them, the renderer must not */
+            voice.addTickables(vfNotes);
+            new VF.Formatter().joinVoices([voice]).format([voice], widths[ri] - 70);
+            voice.draw(ctx, stave);
+            drawTies(VF, ctx, meas, groups, vfNotes);
+          }
+          groups.forEach((g, gi) => state.vfMap.push({
+            partIdx: pi, measureIdx: mi, noteIdxs: g.idxs,
+            staveNote: vfNotes[gi], stave, div, x0: x + 50
+          }));
+          x += widths[ri];
+        });
+      }
     });
     attachClickHandlers();
+    drawOverlays();
   } catch (err){
     console.error(err);
     showFallback("五線譜の描画に失敗しました（" + err.message + "）。");
@@ -686,21 +829,109 @@ function selectNote(partIdx, measureIdx, noteIdx){
   renderEditPanel();
 }
 
-/* ---------- scan panel ---------- */
-function initScanPanel(){
-  const input = document.getElementById("scan-input");
-  input.addEventListener("change", () => {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const area = document.getElementById("scan-area");
-    area.innerHTML = "";
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(file);
-    img.alt = "アップロードされた原譜スキャン";
-    area.appendChild(img);
-    document.getElementById("scan-caption").textContent =
-      `${file.name}（ブラウザ内表示のみ・送信されません。五線譜と見比べて修正してください）`;
-  });
+/* ---------- v3: staff source tabs, measured summary, EXP-001 issues ---------- */
+async function loadSource(key){
+  const src = SOURCES[key];
+  if (!src) return;
+  state.source = key;
+  document.querySelectorAll("#src-tabs .chip").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.src === key)));
+  const note = document.getElementById("staff-source-note");
+  try {
+    const res = await fetch(src.url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const parsed = parseScoreXml(await res.text());
+    if (!parsed || !parsed.parts.length) throw new Error("parse failed");
+    state.model = normalizePartNames(parsed);
+    if (note) note.textContent = src.note;
+  } catch (e) {
+    /* file:// or offline: keep whatever model is already loaded and say so. */
+    if (note) note.textContent = src.note + `（${src.file} の読み込みに失敗したため、現在読み込み済みの譜面を表示しています）`;
+  }
+  state.selectedNote = null;
+  renderStaff(); renderEditPanel(); recomputeIssues(false);
+}
+
+function initTabs(){
+  document.querySelectorAll("#src-tabs .chip").forEach(b =>
+    b.addEventListener("click", () => { state.highlight = null; state.activeIssueId = null; renderExpIssues(); loadSource(b.dataset.src); }));
+}
+
+const fmt3 = v => (typeof v === "number" ? v.toFixed(3) : "—");
+function applySummary(summary){
+  state.summary = summary || EXP001_FALLBACK;
+  const s = state.summary, cmp = s.compare_raw || {};
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set("stat-engine", `${s.omr.engine} ${s.omr.version}`);
+  set("job-engine", `${s.omr.engine} ${s.omr.version}`);
+  set("stat-f1", fmt3(cmp.f1));
+  set("stat-precision", fmt3(cmp.precision));
+  set("stat-recall", fmt3(cmp.recall));
+  set("stat-qa", "");
+  const qaEl = document.getElementById("stat-qa");
+  if (qaEl){
+    qaEl.textContent = String(s.qa_raw.issue_count);
+    const sub = document.createElement("span"); sub.className = "stat-sub";
+    sub.textContent = "（すべて Violoncello）"; qaEl.appendChild(sub);
+  }
+  set("status-qa-count", String(s.qa_raw.issue_count));
+  renderExpIssues();
+}
+
+async function loadSummary(){
+  try {
+    const res = await fetch("data/exp001_summary.json");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    applySummary(await res.json());
+  } catch (e) { applySummary(EXP001_FALLBACK); }
+}
+
+const PRIORITY_JA = { RED: "要確認", AMBER: "注意", GREEN: "速見" };
+const PRIORITY_SHAPE = { RED: "▲", AMBER: "●", GREEN: "●" };
+function renderExpIssues(){
+  const host = document.getElementById("exp-issues");
+  if (!host) return;
+  host.innerHTML = "";
+  const issues = (state.summary.qa_raw && state.summary.qa_raw.issues) || [];
+  for (const issue of issues){
+    const loc = issue.location, ev = issue.evidence || {};
+    const partIdx = state.model.parts.findIndex(p => p.id === loc.part);
+    const partName = partIdx >= 0 ? partLabel(state.model.parts[partIdx]) : loc.part;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "issue " + issue.review_priority.toLowerCase() + (state.activeIssueId === issue.id ? " active" : "");
+    card.setAttribute("aria-pressed", String(state.activeIssueId === issue.id));
+    const diff = String(ev.difference || "");
+    card.innerHTML = `
+      <span class="issue-top">
+        <span class="badge ${issue.review_priority.toLowerCase()}"><span class="shape">${PRIORITY_SHAPE[issue.review_priority] || "●"}</span>${issue.review_priority} · ${PRIORITY_JA[issue.review_priority] || ""}</span>
+        <span class="mode">${issue.repair_mode}</span>
+        <span class="rule">${issue.rule}</span>
+        <span class="loc">${partName}（${loc.part}） · m.${loc.measure} · staff ${loc.staff} · voice ${loc.voice}</span>
+      </span>
+      <p></p>
+      <span class="evidence-line">
+        <span class="ev"><span class="k">EXPECTED FILL · 期待</span><b>${ev.expected_fill} 拍</b></span>
+        <span class="ev"><span class="k">ACTUAL FILL · 実際</span><b>${ev.actual_fill} 拍</b></span>
+        <span class="ev"><span class="k">DIFFERENCE · 差</span><b>${diff.startsWith("-") ? diff : "+" + diff} 拍</b></span>
+        <span class="ev"><span class="k">PRINTED RESTS · 休符</span><b>${ev.printed_rests}</b></span>
+      </span>
+      <span class="hint">クリックで該当小節を譜面にハイライト（OMR出力タブで表示）</span>`;
+    card.querySelector("p").textContent = issue.message;
+    card.addEventListener("click", () => highlightExpIssue(issue));
+    host.appendChild(card);
+  }
+}
+
+async function highlightExpIssue(issue){
+  if (state.source !== "omr") await loadSource("omr");
+  const partIdx = state.model.parts.findIndex(p => p.id === issue.location.part);
+  state.highlight = { partIdx: partIdx >= 0 ? partIdx : 3, measure: issue.location.measure };
+  state.activeIssueId = issue.id;
+  renderStaff();
+  renderExpIssues();
+  const card = document.getElementById("staff-h");
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* ---------- direct edit panel ---------- */
@@ -714,7 +945,7 @@ function getSelected(){
   return { ...s, part, measure, note, onset: measureOnsets(measure)[s.noteIdx] };
 }
 function noteLocationText(sel){
-  return `${sel.part.name} (${sel.part.id}) m.${sel.measure.number} onset ${fStr(sel.onset)}`;
+  return `${partLabel(sel.part)} (${sel.part.id}) m.${sel.measure.number} onset ${fStr(sel.onset)}`;
 }
 function renderEditPanel(){
   const host = document.getElementById("edit-panel");
@@ -725,9 +956,15 @@ function renderEditPanel(){
   }
   const { note } = sel;
   host.innerHTML = "";
+  const label = document.createElement("div");
+  label.className = "label"; label.textContent = "Direct editing · 直接編集";
+  host.appendChild(label);
+  const title = document.createElement("h3");
+  title.textContent = note.rest ? `休符 · 第${sel.measure.number}小節` : `${pitchLabel(note)} · 第${sel.measure.number}小節`;
+  host.appendChild(title);
   const info = document.createElement("p");
   info.className = "edit-info";
-  info.innerHTML = `<strong>選択中:</strong> ${noteLocationText(sel)} — ` +
+  info.textContent = `選択中: ${noteLocationText(sel)} — ` +
     (note.rest ? "休符" : `音高 ${pitchLabel(note)}`) +
     ` / 音価 ${typeLabel(note)}（${fStr(note.dur)} 拍）` +
     (note.tieStart ? " / タイ（開始）あり" : "") + (note.tieStop ? " / タイ（終了）あり" : "") +
@@ -742,6 +979,7 @@ function renderEditPanel(){
     tones.append("和音の構成音: ");
     group.idxs.forEach(idx => {
       const b = document.createElement("button"); b.type = "button";
+      b.className = "btn btn-ghost";
       b.textContent = pitchLabel(sel.measure.notes[idx]);
       if (idx === sel.noteIdx) b.classList.add("active");
       b.addEventListener("click", () => { state.selectedNote.noteIdx = idx; renderStaff(); renderEditPanel(); });
@@ -754,6 +992,7 @@ function renderEditPanel(){
   actions.className = "edit-actions";
   const mkBtn = (label, disabled, fn) => {
     const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.className = "btn btn-ghost";
     b.disabled = !!disabled;
     b.addEventListener("click", () => {
       const desc = fn();
@@ -830,9 +1069,9 @@ function renderIssues(){
     const fillLine = issue.evidence.expected_fill
       ? `Expected fill ${issue.evidence.expected_fill} quarters vs actual ${issue.evidence.actual_fill} quarters (difference ${issue.evidence.difference}).` : "";
     li.innerHTML = `
-      <span class="badge ${issue.review_priority}">● ${issue.review_priority} priority</span>
-      <span class="badge mode">${issue.repair_mode}</span>
-      <strong>${issue.rule}</strong>
+      <span class="badge ${issue.review_priority}"><span class="shape">${PRIORITY_SHAPE[issue.review_priority] || "●"}</span>${issue.review_priority} · ${PRIORITY_JA[issue.review_priority] || ""}</span>
+      <span class="mode">${issue.repair_mode}</span>
+      <span class="rule">${issue.rule}</span>
       <div>Location: part ${loc.part}, measure ${loc.measure}, staff ${loc.staff}, voice ${loc.voice}, onset ${loc.onset} quarter(s)</div>
       <details><summary>Evidence &amp; detail (progressive disclosure)</summary>
         <p>${issue.message}</p><p>${fillLine}</p><div class="evidence">${ev}</div>
@@ -846,8 +1085,8 @@ function renderIssues(){
       decisionEl.textContent = d ? `Your decision: ${d.toUpperCase()} (recorded locally, not applied)` : "";
     };
     if (issue.repair_mode === "APPROVAL"){
-      const a = document.createElement("button"); a.textContent = "Approve candidate (a)";
-      const r = document.createElement("button"); r.textContent = "Reject candidate (r)";
+      const a = document.createElement("button"); a.className = "btn btn-primary"; a.textContent = "承認 Approve candidate (a)";
+      const r = document.createElement("button"); r.className = "btn btn-ghost"; r.textContent = "却下 Reject candidate (r)";
       a.addEventListener("click", () => decide(issue.id, "approved"));
       r.addEventListener("click", () => decide(issue.id, "rejected"));
       actions.append(a, r);
@@ -912,23 +1151,8 @@ function renderArrangement(){
   const rows = plan.map(([inst, concert, tuple]) =>
     `<tr><td>${inst}</td><td>${concert}</td><td>(${tuple.join(", ")})</td><td><strong>${writtenFromConcert(concert, tuple)}</strong></td></tr>`).join("");
   document.getElementById("arrangement").innerHTML =
-    `<table><thead><tr><th>Part</th><th>Concert pitch (from sample chord)</th><th>Transpose (diatonic, chromatic, octave)</th><th>Written pitch</th></tr></thead><tbody>${rows}</tbody></table>
-     <p>Derivative Phase 2.1 experiment only — the canonical sample above is unchanged.</p>`;
-}
-
-/* Try to re-read the real sample next to this page; the embedded model stays
-   as fallback (file://, offline). */
-async function tryLoadScore(){
-  try {
-    const res = await fetch("sample.musicxml");
-    if (!res.ok) return;
-    const parsed = parseScoreXml(await res.text());
-    if (parsed && parsed.parts.length){
-      state.model = parsed;
-      state.selectedNote = null;
-      renderStaff(); renderEditPanel(); recomputeIssues(false);
-    }
-  } catch (e) { /* offline / file:// — embedded fallback already rendered */ }
+    `<table><thead><tr><th>Part</th><th>Concert pitch (C major triad tones)</th><th>Transpose (diatonic, chromatic, octave)</th><th>Written pitch</th></tr></thead><tbody>${rows}</tbody></table>
+     <p>Derivative Phase 2.1 experiment only — the score displayed above is never modified by this panel.</p>`;
 }
 
 function init(){
@@ -936,10 +1160,12 @@ function init(){
   renderEditPanel();
   recomputeIssues(false);
   renderArrangement();
-  initScanPanel();
+  initTabs();
   initExport();
   initKeyboard();
-  tryLoadScore();
+  applySummary(EXP001_FALLBACK);  /* instant, honest numbers even before fetch */
+  loadSummary();                  /* replaces them with data/exp001_summary.json when reachable */
+  loadSource("omr");              /* the real homr output is the default staff */
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined") init();
