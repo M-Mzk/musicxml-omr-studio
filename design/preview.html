@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MusicXML OMR Studio — Design Preview “Paper”</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== tokens (mirror of tokens.css) ===== */
+:root{
+  --paper:#F6F1E7; --paper-deep:#EFE7D7; --surface:#FFFDF7; --surface-pure:#FFFFFF;
+  --ink:#1F2A44; --ink-2:#4A556E; --ink-3:#79809A;
+  --line:#E2D9C6; --line-strong:#CBBFA3;
+  --accent:#2E4A8F; --accent-hover:#243B73; --accent-soft:#E7EBF5; --accent-ink:#fff;
+  --red:#A4443C; --red-ink:#8A332B; --red-bg:#F8ECE7;
+  --amber:#9A6B1F; --amber-ink:#75520F; --amber-bg:#F6EEDA;
+  --green:#4A7A52; --green-ink:#38603F; --green-bg:#EAF0E6;
+  --font-display:"Fraunces","Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP",serif;
+  --font-ui:"Inter","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:32px; --s6:48px; --s7:64px;
+  --r-sm:6px; --r-md:10px; --r-lg:14px; --r-pill:999px;
+  --shadow-card:0 1px 2px rgba(31,42,68,.05),0 4px 16px -6px rgba(31,42,68,.10);
+  --shadow-paper:0 1px 2px rgba(31,42,68,.06),0 16px 40px -16px rgba(31,42,68,.22);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 5px var(--accent);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-ui);font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--r-sm)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--s5)}
+.label{font-size:12px;letter-spacing:.08em;font-weight:600;color:var(--ink-2);text-transform:uppercase}
+kbd{font-family:var(--font-mono);font-size:11px;background:var(--surface);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--ink-2)}
+
+/* ===== header ===== */
+header{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--line)}
+.header-in{display:flex;align-items:center;gap:var(--s4);height:64px}
+.wordmark{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:18px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.wordmark svg{flex:none}
+.job{color:var(--ink-2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job b{color:var(--ink);font-weight:600}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:var(--s3)}
+.status-pill{display:inline-flex;align-items:center;gap:7px;background:var(--amber-bg);color:var(--amber-ink);border:1px solid #E7D9B4;border-radius:var(--r-pill);padding:5px 12px;font-size:12px;font-weight:600}
+.status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:10px 20px;font-size:14px;font-weight:600;line-height:1;min-height:40px;border:1px solid transparent;transition:background 160ms cubic-bezier(.22,.8,.32,1)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)} .btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{background:transparent;border-color:var(--line-strong);color:var(--ink)} .btn-ghost:hover{background:var(--surface)}
+.btn-text{background:none;border:none;color:var(--accent);padding:10px 8px} .btn-text:hover{text-decoration:underline}
+
+/* ===== title block ===== */
+.title-block{padding:var(--s6) 0 var(--s4)}
+.title-block h1{font-family:var(--font-display);font-size:40px;line-height:1.2;font-weight:600;margin:6px 0 8px;letter-spacing:-.01em}
+.title-block p{margin:0;color:var(--ink-2);font-size:15px;max-width:640px}
+.meta-row{display:flex;gap:var(--s4);flex-wrap:wrap;margin-top:var(--s3);color:var(--ink-2);font-size:12.5px}
+.meta-row .m b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ===== layout ===== */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--s5);align-items:start;padding-bottom:var(--s7)}
+@media (max-width:1023px){.layout{grid-template-columns:1fr}}
+@media (max-width:640px){.wrap{padding:0 var(--s3)} .title-block h1{font-size:32px} .title-block{padding:var(--s5) 0 var(--s3)}}
+
+/* ===== score sheet ===== */
+.sheet-toolbar{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s3);flex-wrap:wrap}
+.chip{border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--r-pill);padding:6px 14px;font-size:13px;font-weight:500;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.sheet{background:var(--surface-pure);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-paper);padding:var(--s5) 40px var(--s4)}
+.sheet .score-title{text-align:center;margin-bottom:var(--s4)}
+.sheet .score-title .t{font-family:var(--font-display);font-size:22px;font-weight:600}
+.sheet .score-title .c{color:var(--ink-2);font-size:13px;font-family:var(--font-display)}
+.staff-block{margin:0 0 var(--s4)}
+.staff-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.staff-head .part{font-weight:600;font-size:13px}
+.staff-head .pg{color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+svg.staff{width:100%;height:auto;display:block}
+.sheet-note{border-top:1px solid var(--line);padding-top:var(--s3);color:var(--ink-2);font-size:12.5px;display:flex;gap:var(--s2);align-items:baseline}
+.sheet-note .n{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;flex:none;transform:translateY(3px)}
+
+/* ===== rail: issues ===== */
+.rail{display:flex;flex-direction:column;gap:var(--s3)}
+.rail-head{display:flex;align-items:baseline;justify-content:space-between}
+.rail-head h2{font-family:var(--font-display);font-size:22px;font-weight:600;margin:0}
+.counts{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.issue{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:var(--r-md);box-shadow:var(--shadow-card);padding:var(--s3) var(--s3) var(--s3) 20px}
+.issue.red{border-left-color:var(--red)} .issue.amber{border-left-color:var(--amber)} .issue.green{border-left-color:var(--green)}
+.issue-top{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:3px 10px;font-size:12px;font-weight:700;line-height:1.4}
+.badge.red{background:var(--red-bg);color:var(--red-ink)} .badge.amber{background:var(--amber-bg);color:var(--amber-ink)} .badge.green{background:var(--green-bg);color:var(--green-ink)}
+.badge .shape{font-size:10px}
+.mode{font-family:var(--font-mono);font-size:11px;background:var(--paper-deep);border:1px solid var(--line);border-radius:var(--r-sm);padding:3px 7px;color:var(--ink-2);letter-spacing:.04em}
+.rule{font-family:var(--font-mono);font-size:12px;color:var(--ink-2)}
+.loc{margin-left:auto;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.issue p{margin:10px 0 0;font-size:14px}
+.issue p .frac{font-variant-numeric:tabular-nums;font-weight:600}
+.evidence{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s3)}
+.evidence figure{margin:0;background:var(--paper-deep);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s2)}
+.evidence figcaption{font-family:var(--font-mono);font-size:11px;color:var(--ink-2);margin-bottom:4px}
+.evidence .crop{height:44px;border-radius:3px;background:repeating-linear-gradient(180deg,#fff 0 1px,transparent 1px 9px),linear-gradient(90deg,transparent 49%,rgba(31,42,68,.25) 49%,rgba(31,42,68,.25) 51%,transparent 51%),#FFFDF7;position:relative}
+.evidence .crop::after{content:"";position:absolute;left:52%;top:8px;width:9px;height:9px;border:2px solid var(--red);border-radius:50%}
+.decisions{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s3);flex-wrap:wrap}
+.decisions .btn{min-height:40px;padding:8px 16px;font-size:13.5px}
+.decisions .hint{margin-left:auto;color:var(--ink-3);font-size:11.5px}
+
+/* ===== edit panel + log ===== */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-card);padding:20px}
+.panel h3{font-family:var(--font-display);font-size:18px;font-weight:600;margin:4px 0 2px}
+.panel .sub{color:var(--ink-2);font-size:12.5px;margin:0 0 var(--s3)}
+.btn-grid{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.btn-grid .btn-ghost{padding:8px 14px;font-size:13px;min-height:40px}
+.log{background:var(--paper-deep);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s3) 20px;font-family:var(--font-mono);font-size:12.5px;line-height:1.9;color:var(--ink-2);overflow:auto}
+.log .t{color:var(--ink-3)} .log .ok{color:var(--green-ink);text-decoration:line-through}
+.log b{color:var(--ink);font-weight:500}
+
+footer{border-top:1px solid var(--line);padding:var(--s4) 0 var(--s6);color:var(--ink-2);font-size:12.5px;display:flex;gap:var(--s4);flex-wrap:wrap}
+footer .r{margin-left:auto}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <div class="wordmark">
+      <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><g stroke="#1F2A44" stroke-width="1.6"><line x1="1" y1="3" x2="25" y2="3"/><line x1="1" y1="7" x2="25" y2="7"/><line x1="1" y1="11" x2="25" y2="11"/><line x1="1" y1="15" x2="25" y2="15"/><line x1="1" y1="19" x2="25" y2="19"/></g><circle cx="17" cy="13" r="3.1" fill="#2E4A8F"/></svg>
+      MusicXML OMR Studio
+    </div>
+    <div class="job"><b>弦楽四重奏曲 第1番 ヘ長調 Op.18-1</b> · 第1楽章 · homr 0.7.1</div>
+    <div class="header-right">
+      <span class="status-pill"><span class="dot"></span>要確認 3件</span>
+      <button class="btn btn-primary" type="button">MusicXMLを書き出し</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="title-block">
+    <div class="label">Review — レビュー</div>
+    <h1>誤りを裁定する</h1>
+    <p>OMRの出力は下書きです。問題のある小節を根拠とともに示します。承認した修正だけが、正本に反映されます。</p>
+    <div class="meta-row">
+      <span class="m">パート <b>4</b></span>
+      <span class="m">小節 <b>1–32</b></span>
+      <span class="m">一致率 F1 <b>98.84%</b>（音高@位置・音価）</span>
+      <span class="m">エンジン <b>homr（主）/ Audiveris（照合）</b></span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- ===== score ===== -->
+    <section aria-label="譜面">
+      <div class="sheet-toolbar">
+        <button class="chip" type="button" aria-pressed="true">総譜</button>
+        <button class="chip" type="button" aria-pressed="false">原譜と並べる</button>
+        <button class="chip" type="button" aria-pressed="false">拡大 100%</button>
+        <span style="margin-left:auto" class="counts">第1–2小節 / 全32小節</span>
+      </div>
+      <div class="sheet">
+        <div class="score-title">
+          <div class="t">Streichquartett Nr. 1</div>
+          <div class="c">L. v. Beethoven, Op. 18 No. 1 — Allegro con brio</div>
+        </div>
+
+        <div class="staff-block">
+          <div class="staff-head"><span class="part">Violino I</span><span class="pg">m. 1–2</span></div>
+          <svg class="staff" viewBox="0 0 720 92" role="img" aria-label="ヴァイオリン1、第1から2小節。第2小節に拍不足の指摘があります">
+            <g stroke="#1F2A44" stroke-width="1">
+              <line x1="8" y1="22" x2="712" y2="22"/><line x1="8" y1="30" x2="712" y2="30"/><line x1="8" y1="38" x2="712" y2="38"/><line x1="8" y1="46" x2="712" y2="46"/><line x1="8" y1="54" x2="712" y2="54"/>
+            </g>
+            <text x="12" y="52" font-size="44" fill="#1F2A44" font-family="Fraunces, 'Hiragino Mincho ProN', serif">&#119070;</text>
+            <text x="52" y="34" font-size="17" fill="#1F2A44" font-family="Fraunces, serif">4</text>
+            <text x="52" y="50" font-size="17" fill="#1F2A44" font-family="Fraunces, serif">4</text>
+            <line x1="368" y1="22" x2="368" y2="54" stroke="#1F2A44"/>
+            <line x1="710" y1="22" x2="710" y2="54" stroke="#1F2A44" stroke-width="2.4"/>
+            <!-- m.1 notes -->
+            <g fill="#1F2A44">
+              <ellipse cx="120" cy="46" rx="6.4" ry="4.4" transform="rotate(-18 120 46)"/><line x1="126" y1="45" x2="126" y2="17" stroke="#1F2A44"/>
+              <ellipse cx="180" cy="42" rx="6.4" ry="4.4" transform="rotate(-18 180 42)"/><line x1="186" y1="41" x2="186" y2="13" stroke="#1F2A44"/>
+              <ellipse cx="240" cy="38" rx="6.4" ry="4.4" transform="rotate(-18 240 38)"/><line x1="246" y1="37" x2="246" y2="9" stroke="#1F2A44"/>
+              <ellipse cx="300" cy="42" rx="6.4" ry="4.4" transform="rotate(-18 300 42)"/><line x1="306" y1="41" x2="306" y2="13" stroke="#1F2A44"/>
+              <path d="M126 17 L306 13 L306 21 L126 25 Z"/>
+            </g>
+            <!-- m.2: flagged measure tint + ringed note -->
+            <rect x="372" y="14" width="180" height="48" fill="#F8ECE7" rx="4"/>
+            <g fill="#1F2A44">
+              <ellipse cx="420" cy="42" rx="6.4" ry="4.4" transform="rotate(-18 420 42)"/><line x1="426" y1="41" x2="426" y2="13" stroke="#1F2A44"/>
+              <ellipse cx="486" cy="46" rx="6.4" ry="4.4" transform="rotate(-18 486 46)"/><line x1="492" y1="45" x2="492" y2="17" stroke="#1F2A44"/>
+            </g>
+            <circle cx="486" cy="46" r="11" fill="none" stroke="#A4443C" stroke-width="2"/>
+            <path d="M430 62 q28 10 52 0" stroke="#1F2A44" fill="none" stroke-width="1.2"/>
+            <text x="560" y="44" font-size="15" fill="#4A556E" font-family="Inter, sans-serif">𝄾 休符（不足分は補われていません）</text>
+          </svg>
+        </div>
+
+        <div class="staff-block">
+          <div class="staff-head"><span class="part">Viola</span><span class="pg">m. 1–2</span></div>
+          <svg class="staff" viewBox="0 0 720 92" role="img" aria-label="ヴィオラ、第1から2小節">
+            <g stroke="#1F2A44" stroke-width="1">
+              <line x1="8" y1="22" x2="712" y2="22"/><line x1="8" y1="30" x2="712" y2="30"/><line x1="8" y1="38" x2="712" y2="38"/><line x1="8" y1="46" x2="712" y2="46"/><line x1="8" y1="54" x2="712" y2="54"/>
+            </g>
+            <text x="14" y="50" font-size="30" fill="#1F2A44" font-family="Fraunces, serif">&#119137;</text>
+            <line x1="368" y1="22" x2="368" y2="54" stroke="#1F2A44"/>
+            <line x1="710" y1="22" x2="710" y2="54" stroke="#1F2A44" stroke-width="2.4"/>
+            <g fill="#1F2A44">
+              <ellipse cx="150" cy="38" rx="6.4" ry="4.4" transform="rotate(-18 150 38)"/><line x1="156" y1="37" x2="156" y2="9" stroke="#1F2A44"/>
+              <ellipse cx="260" cy="38" rx="6.4" ry="4.4" transform="rotate(-18 260 38)"/><line x1="266" y1="37" x2="266" y2="9" stroke="#1F2A44"/>
+              <ellipse cx="470" cy="42" rx="6.4" ry="4.4" transform="rotate(-18 470 42)"/><line x1="476" y1="41" x2="476" y2="13" stroke="#1F2A44"/>
+              <ellipse cx="580" cy="42" rx="6.4" ry="4.4" transform="rotate(-18 580 42)"/><line x1="586" y1="41" x2="586" y2="13" stroke="#1F2A44"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="sheet-note"><span class="n">1</span><span>第2小節（Violino I）に拍の不足があります。右のカードで根拠を確認してください。不足分を自動で埋めることはしません。</span></div>
+      </div>
+    </section>
+
+    <!-- ===== rail ===== -->
+    <aside class="rail" aria-label="問題と編集">
+      <div class="rail-head"><h2>問題</h2><span class="counts">RED 1 · AMBER 2 · GREEN 0</span></div>
+
+      <article class="issue red">
+        <div class="issue-top">
+          <span class="badge red"><span class="shape">▲</span>RED · 要確認</span>
+          <span class="mode">MANUAL</span>
+          <span class="loc">P1 · m.2 · voice 1</span>
+        </div>
+        <p>小節の拍が不足しています（<span class="frac">3/4</span> / 期待 <span class="frac">4/4</span>）。印刷された休符は1つだけです。</p>
+        <div class="evidence">
+          <figure><figcaption>SOURCE · 原譜</figcaption><div class="crop" role="img" aria-label="原譜の該当箇所"></div></figure>
+          <figure><figcaption>RE-RENDER · 再描画</figcaption><div class="crop" role="img" aria-label="再描画した該当箇所"></div></figure>
+        </div>
+        <div class="decisions">
+          <button class="btn btn-primary" type="button">譜面で直す</button>
+          <button class="btn btn-text" type="button">保留</button>
+          <span class="hint"><kbd>j</kbd>/<kbd>k</kbd> 移動</span>
+        </div>
+      </article>
+
+      <article class="issue amber">
+        <div class="issue-top">
+          <span class="badge amber"><span class="shape">●</span>AMBER · 注意</span>
+          <span class="mode">APPROVAL</span>
+          <span class="loc">P1 · m.3 · voice 1</span>
+        </div>
+        <p>タイの終端が対応していません（A4）。境界タイの可能性があります。</p>
+        <div class="decisions">
+          <button class="btn btn-primary" type="button">承認</button>
+          <button class="btn btn-ghost" type="button">却下</button>
+          <span class="hint"><kbd>a</kbd> 承認 · <kbd>r</kbd> 却下</span>
+        </div>
+      </article>
+
+      <article class="issue amber">
+        <div class="issue-top">
+          <span class="badge amber"><span class="shape">●</span>AMBER · 注意</span>
+          <span class="mode">APPROVAL</span>
+          <span class="loc">P1 · m.1 · voice 1</span>
+        </div>
+        <p>スラー（番号1）が閉じていません。終端を推測で作ることはしません。</p>
+        <div class="decisions">
+          <button class="btn btn-primary" type="button">承認</button>
+          <button class="btn btn-ghost" type="button">却下</button>
+        </div>
+      </article>
+
+      <section class="panel" aria-label="直接編集">
+        <div class="label">Direct editing · 直接編集</div>
+        <h3>A4 · 第3小節</h3>
+        <p class="sub">選択中の音符 — 譜面の音符をクリックして選びます</p>
+        <div class="btn-grid">
+          <button class="btn btn-ghost" type="button">音高を上げる</button>
+          <button class="btn btn-ghost" type="button">音高を下げる</button>
+          <button class="btn btn-ghost" type="button">音価を変更</button>
+          <button class="btn btn-ghost" type="button">休符に変換</button>
+          <button class="btn btn-ghost" type="button">タイを外す</button>
+        </div>
+      </section>
+
+      <section aria-label="修正ログ">
+        <div class="label" style="margin-bottom:8px">Log · 修正ログ</div>
+        <div class="log">
+          <div><span class="t">21:14</span> <b>A4 quarter → B♭4 quarter</b>（直接編集）</div>
+          <div><span class="t">21:13</span> <span class="ok">measure_fill_gap — P2 m.2 を解消</span></div>
+          <div><span class="t">21:11</span> 解析完了 · issue <b>3件</b>（AUTO適用 0件）</div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;gap:24px;flex-wrap:wrap;width:100%">
+    <span>MusicXML OMR Studio — Design Preview “Paper” v1.0（視覚契約サンプル）</span>
+    <span class="r">AUTO whitelist は空です · 承認なき適用はありません</span>
+  </div>
+</footer>
+
+</body>
+</html>
