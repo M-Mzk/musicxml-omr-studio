@@ -1,0 +1,27 @@
+:root { --red:#b00020; --amber:#8a5a00; --green:#146c2e; --ink:#1a1a1a; --bg:#fdfdfa; --card:#fff; --line:#ccc; }
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; color: var(--ink); background: var(--bg); margin: 0 auto; max-width: 1100px; padding: 1rem; line-height: 1.5; }
+h1 { margin-bottom: .2rem; } .tagline { font-weight: 600; } .honest { background:#eef4ff; border-left:4px solid #33507e; padding:.6rem .8rem; }
+section { margin: 2rem 0; }
+.part { margin: 1rem 0; } .part h3 { margin: .3rem 0; }
+.measure { display:flex; align-items:stretch; gap:2px; margin:.25rem 0; }
+.measure .mnum { flex: 0 0 3.2em; font-size:.85em; color:#444; padding-top:.35em; }
+.note { background:#e8ecf7; border:1px solid #93a3c4; border-radius:4px; padding:.3rem .2rem; text-align:center; font-size:.85em; min-width:2.2em; overflow:hidden; }
+.note.rest { background:#f3f3f3; border-style:dashed; color:#555; }
+.note.chord { background:#dfe8da; }
+.boxes { display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:1rem; }
+.box { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:.8rem; }
+.box .count { font-weight:700; }
+#issues { list-style:none; padding:0; }
+.issue { background:var(--card); border:1px solid var(--line); border-left:8px solid var(--line); border-radius:6px; padding:.7rem .9rem; margin:.6rem 0; }
+.issue.RED { border-left-color: var(--red); } .issue.AMBER { border-left-color: var(--amber); } .issue.GREEN { border-left-color: var(--green); }
+.issue.selected { outline:3px solid #33507e; outline-offset:2px; }
+.badge { display:inline-block; font-weight:700; border:1px solid currentColor; border-radius:999px; padding:0 .55em; font-size:.8em; margin-right:.4em; }
+.badge.RED { color:var(--red); } .badge.AMBER { color:var(--amber); } .badge.GREEN { color:var(--green); }
+.badge.mode { color:#333; background:#f0f0f0; }
+.issue details { margin-top:.4rem; } .evidence { background:#fafafa; border:1px dashed var(--line); padding:.5rem .7rem; font-family: ui-monospace, monospace; font-size:.88em; white-space:pre-wrap; }
+.decision { font-weight:700; } button { font:inherit; padding:.3rem .8rem; margin:.3rem .3rem 0 0; border-radius:6px; border:1px solid #666; background:#fff; cursor:pointer; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid #33507e; outline-offset:2px; }
+table { border-collapse:collapse; } th, td { border:1px solid var(--line); padding:.35rem .6rem; text-align:left; }
+kbd { background:#eee; border:1px solid #bbb; border-bottom-width:2px; border-radius:4px; padding:0 .35em; }
+@media (prefers-color-scheme: dark) { :root { --ink:#eee; --bg:#16181d; --card:#1f222a; --line:#444; } .note{color:#111} .honest{color:#111} .evidence{background:#111} }
