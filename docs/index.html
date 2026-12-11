@@ -1,103 +1,170 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MusicXML OMR Studio — Stage 1 Review Demo</title>
+<title>MusicXML OMR Studio — EXP-001 Review Demo (v3 “Paper”)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>MusicXML OMR Studio</h1>
-  <p class="tagline">OMR-agnostic × Agent-agnostic × MusicXML-native — Stage 1 QA + direct-manipulation review demo (v2)</p>
-  <p class="honest">Honest status: the staff below is rendered in your browser from the seeded sample
-  MusicXML and can be edited <em>on an in-browser copy</em> — the sample file in the repository is never
-  changed, and no OMR model runs in the browser. Edits re-run the QA checks live; use the export button
-  to download your edited copy as MusicXML. See <a href="DESIGN.md">DESIGN.md</a> and
-  <a href="ROADMAP.md">ROADMAP.md</a>.</p>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <div class="wordmark">
+      <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><g stroke="#1F2A44" stroke-width="1.6"><line x1="1" y1="3" x2="25" y2="3"/><line x1="1" y1="7" x2="25" y2="7"/><line x1="1" y1="11" x2="25" y2="11"/><line x1="1" y1="15" x2="25" y2="15"/><line x1="1" y1="19" x2="25" y2="19"/></g><circle cx="17" cy="13" r="3.1" fill="#2E4A8F"/></svg>
+      MusicXML OMR Studio
+    </div>
+    <div class="job"><b>弦楽四重奏曲 第1番 ヘ長調 Op.18-1</b> · 第1楽章 · 第1システム（m.1–8） · <span id="job-engine">homr 1.0.0</span></div>
+    <div class="header-right">
+      <span class="status-pill"><span class="dot"></span>要確認 <span id="status-qa-count">4</span>件</span>
+      <button class="btn btn-primary" type="button" id="export-btn">MusicXMLを書き出し</button>
+    </div>
+  </div>
 </header>
 
-<main>
-  <section aria-labelledby="staff-h">
-    <h2 id="staff-h">原譜スキャンと五線譜 (Scan &amp; staff notation)</h2>
-    <div class="scan-staff-layout">
-      <aside class="scan-panel" aria-labelledby="scan-h">
-        <h3 id="scan-h">原譜スキャン</h3>
-        <p>楽譜画像を選ぶとここに表示されます（画像はブラウザ内でのみ表示され、どこにも送信されません）。</p>
-        <label class="scan-label">スキャン画像を開く
-          <input type="file" id="scan-input" accept="image/*">
-        </label>
-        <div id="scan-area" class="scan-area">
-          <p class="scan-placeholder">ここに原譜スキャンが表示されます。<br>
-          サンプル譜のスキャン画像は同梱されていないため、実物のスキャンを照合する場合は
-          上のボタンから画像を選んでください。右の五線譜と見比べながら修正できます。</p>
-        </div>
-        <p id="scan-caption" class="scan-caption" aria-live="polite"></p>
-      </aside>
-      <div class="staff-panel">
-        <h3>五線譜（クリックして直接編集）</h3>
-        <p>音符をクリックすると選択され、下の「直接編集」パネルで直せます。
-        tie / slur の開始には五線譜上にテキストで印を付けています。</p>
-        <div id="staff"></div>
-        <div id="staff-fallback" hidden>
-          <p id="staff-fallback-msg" class="fallback-msg" role="alert"></p>
-          <div id="score"></div>
-        </div>
-      </div>
+<main class="wrap">
+
+  <div class="title-block">
+    <div class="label">EXP-001 · 実測レビュー — Review</div>
+    <h1>弦楽四重奏曲 第1番 ヘ長調 Op.18 No.1</h1>
+    <p>L. v. Beethoven — 第1楽章 Allegro con brio、第1システム（第1–8小節）を
+    OMR エンジン homr で読み取り、正解譜（OpenScore, CC0）と照合した実測結果です。
+    数字はすべて EXP-001 の実測値で、サンプル譜ではなく実データで動きます。</p>
+    <p class="honest">正直な注記：ブラウザ内で OMR は実行されません。五線譜は同梱の MusicXML を
+    VexFlow で描いた「読み取り補助」であり、浄書された版面ではありません。編集はブラウザ内の
+    コピーに対してのみ行われ、リポジトリ内のファイルは変更されません。</p>
+  </div>
+
+  <section aria-labelledby="stats-h">
+    <h2 id="stats-h" class="visually-hidden">EXP-001 実測値</h2>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">OMR エンジン</span><span class="stat-value" id="stat-engine">homr 1.0.0</span><span class="stat-src">EXP-001 measured · <a href="../experiments/EXP-001_homr_op18no1.md">実験レポート</a></span></div>
+      <div class="stat"><span class="stat-label">F1（音高@位置・音価）</span><span class="stat-value" id="stat-f1">0.871</span><span class="stat-src">EXP-001 measured · <a href="../experiments/EXP-001_homr_op18no1.md">実験レポート</a></span></div>
+      <div class="stat"><span class="stat-label">Precision</span><span class="stat-value" id="stat-precision">0.871</span><span class="stat-src">EXP-001 measured · <a href="../experiments/EXP-001_homr_op18no1.md">実験レポート</a></span></div>
+      <div class="stat"><span class="stat-label">Recall</span><span class="stat-value" id="stat-recall">0.871</span><span class="stat-src">EXP-001 measured · <a href="../experiments/EXP-001_homr_op18no1.md">実験レポート</a></span></div>
+      <div class="stat"><span class="stat-label">QA issues</span><span class="stat-value" id="stat-qa">4<span class="stat-sub">（すべて Violoncello）</span></span><span class="stat-src">EXP-001 measured · <a href="../experiments/EXP-001_homr_op18no1.md">実験レポート</a></span></div>
     </div>
+    <p class="stat-note" id="per-part-note">パート別では Violin 1 / Violin 2 / Viola は完全一致（FP・FN ともに 0）、
+    誤りは Violoncello の 12 イベントに集中しています（TP 81 / FP 12 / FN 12、候補・正解とも 93 イベント）。</p>
+  </section>
+
+  <section class="howto" aria-labelledby="howto-h">
+    <h2 id="howto-h" class="label">How to try — 1分で試す</h2>
+    <ol class="howto-steps">
+      <li><strong>見比べる</strong><span>左の原譜画像と右の五線譜を見比べる（タブで正解譜とも切替できます）</span></li>
+      <li><strong>issue をクリック</strong><span>下の QA issues で Violoncello の issue をクリックすると、該当小節が譜面でハイライトされます</span></li>
+      <li><strong>直して確かめる</strong><span>音符をクリックして1つ直すと、QA が即座に再実行され、変化が分かります</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="stage-h">
+    <h2 id="stage-h" class="visually-hidden">原譜と OMR 出力の五線譜</h2>
+    <div class="stage">
+      <article class="card scan-card" aria-labelledby="scan-h">
+        <div class="label">Source · 原譜</div>
+        <h3 id="scan-h">原譜（OpenScore, CC0）</h3>
+        <p class="card-sub">第1システム（m.1–8）・300 dpi。OMR への入力画像そのものです。</p>
+        <div class="sheet scan-sheet">
+          <img src="data/system1_m1-8_300dpi.png" width="2369" height="456"
+               alt="原譜スキャン：ベートーヴェン弦楽四重奏曲 Op.18 No.1 第1楽章、第1システム（Violin 1 / Violin 2 / Viola / Violoncello の4段、第1–8小節）">
+        </div>
+        <p class="caption">出典：OpenScore String Quartets（CC0）。画像と正解 MusicXML は同一の MuseScore ソースから書き出されています。</p>
+      </article>
+
+      <article class="card staff-card" aria-labelledby="staff-h">
+        <div class="label">Result · OMR 出力</div>
+        <h3 id="staff-h">OMR出力の楽譜</h3>
+        <div class="tabs" role="tablist" aria-label="五線譜のソース切替" id="src-tabs">
+          <button type="button" class="chip" role="tab" id="tab-omr" data-src="omr" aria-pressed="true">OMR出力（homr raw）</button>
+          <button type="button" class="chip" role="tab" id="tab-reference" data-src="reference" aria-pressed="false">正解 Reference</button>
+          <button type="button" class="chip" role="tab" id="tab-corrected" data-src="corrected" aria-pressed="false">修正後 corrected</button>
+        </div>
+        <p class="card-sub" id="staff-source-note">表示中：homr_raw.musicxml（homr の生出力）。音符をクリックすると直接編集できます。</p>
+        <div class="sheet staff-sheet">
+          <div class="score-title">
+            <div class="t">Streichquartett Nr. 1</div>
+            <div class="c">L. v. Beethoven, Op. 18 No. 1 — Allegro con brio</div>
+          </div>
+          <div id="staff"></div>
+          <div id="staff-fallback" hidden>
+            <p id="staff-fallback-msg" class="fallback-msg" role="alert"></p>
+            <div id="score"></div>
+          </div>
+          <p class="sheet-note">描画は読み取り補助です（VexFlow）。記譜は黒のまま、色は周囲の UI にだけ使います。タイ／スラーの開始はテキストで印を付けています。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="qa-h" class="qa-section">
+    <div class="rail-head">
+      <h2 id="qa-h">QA issues — EXP-001 実測</h2>
+      <span class="counts" id="qa-counts">RED 4 · すべて Violoncello（P4）</span>
+    </div>
+    <p class="section-lede">homr の生出力に対する Python QA（Stage 1）の実測結果です。全4件が Violoncello の
+    小節拍数（measure fill）で、期待 3 拍に対する過不足です。カードをクリックすると該当小節が上の譜面でハイライトされます。
+    不足分を推測の休符で埋めることはしません（DR-007）。</p>
+    <div id="exp-issues" class="exp-issues"></div>
   </section>
 
   <section aria-labelledby="edit-h">
-    <h2 id="edit-h">直接編集 (Direct editing — MANUAL, made real)</h2>
-    <div id="edit-panel"><p>五線譜の音符をクリックすると、ここで直接編集できます。</p></div>
-    <p><button type="button" id="export-btn">編集後のMusicXMLをダウンロード</button></p>
-    <h3>修正ログ</h3>
-    <ol id="edit-log" aria-live="polite"></ol>
+    <div class="rail-head"><h2 id="edit-h">直接編集 — Direct editing</h2></div>
+    <p class="section-lede">五線譜の音符をクリックして選択し、その場で直します。編集のたびに QA（JavaScript 版）が
+    再実行され、下のライブ issue 一覧と修正ログが更新されます。</p>
+    <div class="panel" id="edit-panel"><p>五線譜の音符をクリックすると、ここで直接編集できます。</p></div>
+    <div class="label log-label">Log · 修正ログ</div>
+    <div class="log"><ol id="edit-log" aria-live="polite"></ol></div>
   </section>
 
-  <section aria-labelledby="boxes-h">
-    <h2 id="boxes-h">The three boxes (repair_mode axis)</h2>
-    <p>Priority (RED / AMBER / GREEN — how closely to look) and repair mode (how a fix would be made)
-    are <strong>separate axes</strong>; both are shown on every issue.</p>
-    <div class="boxes">
-      <div class="box" id="box-auto"><h3>AUTO — applied automatically</h3>
-        <p class="count" data-count></p>
-        <p>The AUTO whitelist is <strong>empty</strong> (Stage 1/2 contract). Nothing is ever
-        auto-applied in this demo; a patch type only earns AUTO after fixture/gold tests,
-        zero non-target diff, rollback and explicit human approval.</p>
-        <ul></ul></div>
-      <div class="box" id="box-approval"><h3>APPROVAL — candidate fix, human decides</h3>
-        <p class="count" data-count></p><ul></ul></div>
-      <div class="box" id="box-manual"><h3>MANUAL — human supplies the music</h3>
-        <p class="count" data-count></p>
-        <p>Example: a measure-fill gap is never filled with invented rests (DR-007).
-        In v2 you can fix it yourself in the staff above — lengthen a note/rest or
-        change a duration, and the issue disappears live.</p>
-        <ul></ul></div>
-    </div>
-    <p id="decision-summary" aria-live="polite"></p>
-  </section>
+  <div class="demoted">
+    <section aria-labelledby="boxes-h">
+      <h2 id="boxes-h">The three boxes（repair_mode 軸）</h2>
+      <p>優先度（RED / AMBER / GREEN — どれだけ注意して見るか）と repair mode（どう直すか）は
+      <strong>別の軸</strong>です。両方をすべての issue に表示します。以下の件数は現在の表示譜面に対する
+      ライブ QA（JavaScript 版）の結果です。</p>
+      <div class="boxes">
+        <div class="box" id="box-auto"><h3>AUTO — applied automatically</h3>
+          <p class="count" data-count></p>
+          <p>AUTO のホワイトリストは<strong>空</strong>です（Stage 1/2 契約）。このデモで自動適用されるものはありません。</p>
+          <ul></ul></div>
+        <div class="box" id="box-approval"><h3>APPROVAL — candidate fix, human decides</h3>
+          <p class="count" data-count></p><ul></ul></div>
+        <div class="box" id="box-manual"><h3>MANUAL — human supplies the music</h3>
+          <p class="count" data-count></p>
+          <p>例：小節の拍不足は、推測の休符では決して埋めません（DR-007）。
+          上の五線譜で音符／休符の音価を直すと、issue はライブで消えます。</p>
+          <ul></ul></div>
+      </div>
+      <p id="decision-summary" aria-live="polite"></p>
+    </section>
 
-  <section aria-labelledby="issues-h">
-    <h2 id="issues-h">Issues — sorted RED → AMBER → GREEN (recomputed live after edits)</h2>
-    <p>Keyboard: <kbd>j</kbd>/<kbd>k</kbd> move, <kbd>a</kbd> approve, <kbd>r</kbd> reject
-    (APPROVAL items). Colour is never the only signal — every priority carries a text label.
-    GREEN issues, when present, stay visible for a quick scan; they are not hidden.</p>
-    <ol id="issues"></ol>
-  </section>
+    <section aria-labelledby="issues-h">
+      <h2 id="issues-h">Issues — ライブ QA（RED → AMBER → GREEN）</h2>
+      <p>キーボード：<kbd>j</kbd>/<kbd>k</kbd> 移動、<kbd>a</kbd> 承認、<kbd>r</kbd> 却下（APPROVAL 項目）。
+      色だけが信号になることはありません — 優先度には必ずテキストラベルが付きます。</p>
+      <ol id="issues"></ol>
+    </section>
 
-  <section aria-labelledby="arr-h">
-    <h2 id="arr-h">Arrangement panel — Phase 2.1 (separate derivative branch)</h2>
-    <p>This panel <strong>never modifies the canonical sample</strong>. It takes the C-major chord
-    (C–E–G) from Upper measure 3 of the sample, splits it as divisi for a saxophone quartet, and
-    computes each written pitch from the concert pitch using the DCT standard transpositions
-    (diatonic, chromatic, octave-change).</p>
-    <div id="arrangement"></div>
-  </section>
+    <section aria-labelledby="arr-h">
+      <h2 id="arr-h">Arrangement panel — Phase 2.1（派生ブランチ）</h2>
+      <p>このパネルは<strong>表示中の譜面を変更しません</strong>。C メジャーの和音（C–E–G）を素材に、
+      サクソフォン四重奏への divisi 分配と、DCT 標準移調（diatonic, chromatic, octave）による
+      記譜音高の計算を示す、v2 から引き継いだ派生実験です。</p>
+      <div id="arrangement"></div>
+    </section>
+  </div>
 </main>
 
-<footer><p>Sample: original, self-composed, MIT-licensed with the code. Model and score rights are
-separate — see the repository README.</p></footer>
+<footer>
+  <div class="wrap footer-in">
+    <span>MusicXML OMR Studio — v3 “Paper”。実データ：EXP-001（homr 1.0.0 × OpenScore CC0）。設計は <a href="DESIGN.md">DESIGN.md</a> / <a href="../design/DESIGN_SPEC.md">Design Spec v1.0</a>。</span>
+    <span class="r">AUTO whitelist は空です · 承認なき適用はありません</span>
+  </div>
+</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js"></script>
 <script src="app.js"></script>
 </body>
