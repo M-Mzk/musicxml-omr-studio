@@ -149,11 +149,32 @@
     </section>
 
     <section aria-labelledby="arr-h">
-      <h2 id="arr-h">Arrangement panel — Phase 2.1（派生ブランチ）</h2>
-      <p>このパネルは<strong>表示中の譜面を変更しません</strong>。C メジャーの和音（C–E–G）を素材に、
-      サクソフォン四重奏への divisi 分配と、DCT 標準移調（diatonic, chromatic, octave）による
-      記譜音高の計算を示す、v2 から引き継いだ派生実験です。</p>
-      <div id="arrangement"></div>
+      <h2 id="arr-h">編曲 — Arrangement（ARR-001・派生ブランチ）</h2>
+      <p>復元（Phase 1）とは分離された<strong>派生ブランチ</strong>です。上の正解譜（弦楽四重奏）を
+      <code>python -m musicxml_qa arrange</code> でサクソフォン四重奏に機械的に移調配置した
+      実ファイル（<code>data/arranged_sax_quartet.musicxml</code>）を、原曲と並べて表示します。
+      これは<strong>機械的な移調マッピングであって芸術的な編曲ではありません</strong>：
+      声部の組み替えやオクターブ移動は行いません。音域外の音符は自動でずらさず、
+      人間の編曲者への issue として報告します（ARR-001 では 0 件）。
+      正本ファイルは決して変更されません。詳細は
+      <a href="../experiments/ARR-001_sax_quartet.md">ARR-001 レポート</a>。</p>
+      <div id="arrangement-mapping"></div>
+      <div class="arr-grid">
+        <article class="card" aria-labelledby="arr-orig-h">
+          <div class="label">Original · 原曲</div>
+          <h3 id="arr-orig-h">弦楽四重奏（実音）</h3>
+          <p class="card-sub">reference_m1-8.musicxml（OpenScore, CC0）。</p>
+          <div class="sheet staff-sheet"><div id="arr-orig-staff"></div></div>
+        </article>
+        <article class="card" aria-labelledby="arr-new-h">
+          <div class="label">Arranged · 編曲後</div>
+          <h3 id="arr-new-h">サクソフォン四重奏（記譜音高）</h3>
+          <p class="card-sub">arranged_sax_quartet.musicxml（arrange の出力）。全パート音部記号はト音記号に、
+          調号は移調先の調に置き換わっています。</p>
+          <div class="sheet staff-sheet"><div id="arr-staff"></div></div>
+        </article>
+      </div>
+      <div id="arrangement-flags"></div>
     </section>
   </div>
 </main>
