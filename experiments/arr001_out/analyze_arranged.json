@@ -1,0 +1,16 @@
+{
+  "auto_whitelist": [],
+  "issue_count": 0,
+  "issues": [],
+  "mode": "analyze (read-only)",
+  "parts": {
+    "P1": "Soprano Saxophone",
+    "P2": "Alto Saxophone",
+    "P3": "Tenor Saxophone",
+    "P4": "Baritone Saxophone"
+  },
+  "source": "beethoven_op18no1_sax_quartet.musicxml",
+  "stage": 1,
+  "tool": "musicxml_qa",
+  "version": "0.1.0"
+}
