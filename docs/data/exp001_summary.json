@@ -1,0 +1,194 @@
+{
+  "experiment": "EXP-001",
+  "report": "../experiments/EXP-001_homr_op18no1.md",
+  "piece": "Ludwig van Beethoven — String Quartet No.1 in F major, Op.18 No.1, I. Allegro con brio, system 1 (measures 1-8)",
+  "image": "data/exp001/system1_m1-8_300dpi.png",
+  "reference": "data/exp001/reference_m1-8.musicxml",
+  "omr": {
+    "engine": "homr",
+    "version": "1.0.0",
+    "version_provenance": "runner default --homr-version in experiments/run_exp001.py; results.json omr.status is 'reused-existing', so no fresh elapsed time was recorded",
+    "status": "reused-existing",
+    "elapsed_seconds": null,
+    "raw": "experiments/exp001_out/raw/homr_raw.musicxml"
+  },
+  "compare_raw": {
+    "candidate_events": 93,
+    "reference_events": 93,
+    "tp": 81,
+    "fp": 12,
+    "fn": 12,
+    "precision": 0.8709677419354839,
+    "recall": 0.8709677419354839,
+    "f1": 0.8709677419354839,
+    "per_part": {
+      "Violin 1 (P1)": {
+        "tp": 27,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 27,
+        "reference_events": 27
+      },
+      "Violin 2 (P2)": {
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 22,
+        "reference_events": 22
+      },
+      "Viola (P3)": {
+        "tp": 24,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 24,
+        "reference_events": 24
+      },
+      "Violoncello (P4)": {
+        "tp": 8,
+        "fp": 12,
+        "fn": 12,
+        "candidate_events": 20,
+        "reference_events": 20
+      }
+    },
+    "match_key": "part_index, measure_ordinal, onset(Fraction), pitch(step,alter,octave), duration(Fraction)"
+  },
+  "compare_corrected": {
+    "candidate_events": 93,
+    "reference_events": 93,
+    "tp": 81,
+    "fp": 12,
+    "fn": 12,
+    "precision": 0.8709677419354839,
+    "recall": 0.8709677419354839,
+    "f1": 0.8709677419354839,
+    "per_part": {
+      "Violin 1 (P1)": {
+        "tp": 27,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 27,
+        "reference_events": 27
+      },
+      "Violin 2 (P2)": {
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 22,
+        "reference_events": 22
+      },
+      "Viola (P3)": {
+        "tp": 24,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 24,
+        "reference_events": 24
+      },
+      "Violoncello (P4)": {
+        "tp": 8,
+        "fp": 12,
+        "fn": 12,
+        "candidate_events": 20,
+        "reference_events": 20
+      }
+    },
+    "match_key": "part_index, measure_ordinal, onset(Fraction), pitch(step,alter,octave), duration(Fraction)"
+  },
+  "qa_raw": {
+    "issue_count": 4,
+    "issues": [
+      {
+        "id": "iss-e52048df7970",
+        "rule": "measure_fill_overlap",
+        "review_priority": "RED",
+        "repair_mode": "MANUAL",
+        "location": {
+          "part": "P4",
+          "measure": "3",
+          "staff": "1",
+          "voice": "1",
+          "onset": "7/2"
+        },
+        "evidence": {
+          "expected_fill": "3",
+          "actual_fill": "7/2",
+          "difference": "1/2",
+          "printed_rests": 0,
+          "hidden_rests": 0
+        },
+        "message": "Measure fill is 7/2 quarters, expected 3 (overlap of 1/2). Printed rests: 0; hidden rests: 0. Not auto-filled (DR-007)."
+      },
+      {
+        "id": "iss-f00d01f5b25f",
+        "rule": "measure_fill_gap",
+        "review_priority": "RED",
+        "repair_mode": "MANUAL",
+        "location": {
+          "part": "P4",
+          "measure": "4",
+          "staff": "1",
+          "voice": "1",
+          "onset": "2"
+        },
+        "evidence": {
+          "expected_fill": "3",
+          "actual_fill": "2",
+          "difference": "-1",
+          "printed_rests": 3,
+          "hidden_rests": 0
+        },
+        "message": "Measure fill is 2 quarters, expected 3 (gap of 1). Printed rests: 3; hidden rests: 0. Not auto-filled (DR-007)."
+      },
+      {
+        "id": "iss-46b266a4188d",
+        "rule": "measure_fill_overlap",
+        "review_priority": "RED",
+        "repair_mode": "MANUAL",
+        "location": {
+          "part": "P4",
+          "measure": "5",
+          "staff": "1",
+          "voice": "1",
+          "onset": "7/2"
+        },
+        "evidence": {
+          "expected_fill": "3",
+          "actual_fill": "7/2",
+          "difference": "1/2",
+          "printed_rests": 3,
+          "hidden_rests": 0
+        },
+        "message": "Measure fill is 7/2 quarters, expected 3 (overlap of 1/2). Printed rests: 3; hidden rests: 0. Not auto-filled (DR-007)."
+      },
+      {
+        "id": "iss-a3302e557ae3",
+        "rule": "measure_fill_gap",
+        "review_priority": "RED",
+        "repair_mode": "MANUAL",
+        "location": {
+          "part": "P4",
+          "measure": "6",
+          "staff": "1",
+          "voice": "1",
+          "onset": "2"
+        },
+        "evidence": {
+          "expected_fill": "3",
+          "actual_fill": "2",
+          "difference": "-1",
+          "printed_rests": 0,
+          "hidden_rests": 0
+        },
+        "message": "Measure fill is 2 quarters, expected 3 (gap of 1). Printed rests: 0; hidden rests: 0. Not auto-filled (DR-007)."
+      }
+    ]
+  },
+  "qa_corrected": {
+    "issue_count": 4
+  },
+  "correction": {
+    "method": "TADR (type-anchored duration repair)",
+    "change_count": 0,
+    "unresolved_count": 4
+  }
+}
