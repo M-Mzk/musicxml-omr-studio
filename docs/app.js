@@ -605,12 +605,35 @@ function attachClickHandlers(){
   }
 }
 
+function vexFlowGlobal(){
+  // VexFlow 4.2.2's UMD build exposes the library as window.Vex (with all
+  // classes at the root, plus a .Flow namespace) — NOT as window.VexFlow.
+  // Checking only window.VexFlow was the bug behind the false "CDN failed"
+  // fallback. Accept every known shape.
+  if (window.VexFlow && window.VexFlow.Renderer) return window.VexFlow;
+  if (window.Vex && window.Vex.Renderer) return window.Vex;
+  if (window.Vex && window.Vex.Flow && window.Vex.Flow.Renderer) return window.Vex.Flow;
+  return null;
+}
+
 function renderStaff(){
   const host = document.getElementById("staff");
   if (!host) return;
-  if (!window.VexFlow){ showFallback("VexFlow（五線譜描画ライブラリ）の CDN 読み込みに失敗しました。"); return; }
+  const VF = vexFlowGlobal();
+  if (!VF){
+    // One retry from the alternate CDN, then the honest fallback.
+    if (!renderStaff._retried){
+      renderStaff._retried = true;
+      const s = document.createElement("script");
+      s.src = "https://unpkg.com/vexflow@4.2.2/build/cjs/vexflow.js";
+      s.onload = () => renderStaff();
+      s.onerror = () => showFallback("VexFlow（五線譜描画ライブラリ）の CDN 読み込みに失敗しました。");
+      document.head.appendChild(s);
+      return;
+    }
+    showFallback("VexFlow（五線譜描画ライブラリ）の CDN 読み込みに失敗しました。"); return;
+  }
   try {
-    const VF = window.VexFlow;
     host.innerHTML = "";
     host.hidden = false;
     document.getElementById("staff-fallback").hidden = true;
