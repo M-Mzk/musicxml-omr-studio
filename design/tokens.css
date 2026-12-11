@@ -1,0 +1,77 @@
+/* ============================================================
+   MusicXML OMR Studio — Design Tokens v1.0 (Paper Theme)
+   Drop-in CSS custom properties. See DESIGN_SPEC.md for usage.
+   Principle: the interface is a quiet desk; the score is the paper on it.
+   Light theme is canonical. Do NOT auto-invert via
+   prefers-color-scheme (that is what made v2 look cheap in dark mode).
+   ============================================================ */
+:root {
+  /* --- Color: paper & ink --- */
+  --paper:        #F6F1E7;  /* app background — warm off-white, like score paper stock */
+  --paper-deep:   #EFE7D7;  /* recessed areas, table stripes, code/evidence wells */
+  --surface:      #FFFDF7;  /* cards & panels — one step brighter than the desk */
+  --surface-pure: #FFFFFF;  /* the score sheet itself */
+  --ink:          #1F2A44;  /* primary text — ink navy (contrast on --paper ≈ 12.6:1) */
+  --ink-2:        #4A556E;  /* secondary text (≈ 6.9:1 on --paper) */
+  --ink-3:        #79809A;  /* captions, timestamps (≈ 3.9:1 — large/decorative only) */
+  --line:         #E2D9C6;  /* hairline borders on paper */
+  --line-strong:  #CBBFA3;  /* dividers that must be seen at a glance */
+
+  /* --- Color: single restrained accent (ultramarine ink) --- */
+  --accent:       #2E4A8F;  /* primary actions, links, selection (white on accent ≈ 7.4:1) */
+  --accent-hover: #243B73;
+  --accent-soft:  #E7EBF5;  /* selected rows, focus-adjacent fills */
+  --accent-ink:   #FFFFFF;
+
+  /* --- Color: review priority (desaturated to sit inside the palette) ---
+     Priority is NEVER carried by color alone: every use pairs the color
+     with a text label (RED 要確認 / AMBER 注意 / GREEN 速見) and an icon/shape. */
+  --red:          #A4443C;  --red-ink:   #8A332B;  --red-bg:   #F8ECE7;
+  --amber:        #9A6B1F;  --amber-ink: #75520F;  --amber-bg: #F6EEDA;
+  --green:        #4A7A52;  --green-ink: #38603F;  --green-bg: #EAF0E6;
+
+  /* --- Typography --- */
+  --font-display: "Fraunces", "Hiragino Mincho ProN", "Hiragino Mincho Pro",
+                  "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+  --font-ui:      "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+                  "Yu Gothic UI", "Yu Gothic", "Noto Sans JP",
+                  -apple-system, "Segoe UI", sans-serif;
+  --font-mono:    "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Type scale (1.25 ratio, UI sizes in px) */
+  --text-display: 2.5rem;   /* 40 — page title only, Fraunces */
+  --text-h1:      1.75rem;  /* 28 */
+  --text-h2:      1.375rem; /* 22 */
+  --text-h3:      1.125rem; /* 18 */
+  --text-body:    1rem;     /* 16 */
+  --text-sm:      0.875rem; /* 14 — default UI text */
+  --text-xs:      0.75rem;  /* 12 — labels, badges, captions */
+  --leading-body: 1.65;     /* Japanese text needs the extra air */
+  --leading-tight: 1.25;
+  --tracking-label: 0.08em; /* small-caps style section labels */
+
+  /* --- Spacing: 8pt scale (4 is the half-step) --- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 16px; --space-4: 24px;
+  --space-5: 32px; --space-6: 48px; --space-7: 64px; --space-8: 96px;
+
+  /* --- Shape & elevation --- */
+  --radius-sm: 6px;   /* inputs, small buttons */
+  --radius-md: 10px;  /* cards, panels */
+  --radius-lg: 14px;  /* the score sheet */
+  --radius-pill: 999px;
+  --shadow-card:  0 1px 2px rgba(31,42,68,.05), 0 4px 16px -6px rgba(31,42,68,.10);
+  --shadow-paper: 0 1px 2px rgba(31,42,68,.06), 0 16px 40px -16px rgba(31,42,68,.22);
+  --shadow-pop:   0 8px 28px -8px rgba(31,42,68,.28);
+
+  /* --- Motion & focus --- */
+  --ease: cubic-bezier(.22,.8,.32,1);
+  --dur: 160ms;
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 5px var(--accent);
+
+  /* --- Layout --- */
+  --content-max: 1200px;
+  --header-h: 64px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+}
