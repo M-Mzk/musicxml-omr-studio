@@ -25,3 +25,33 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid
 table { border-collapse:collapse; } th, td { border:1px solid var(--line); padding:.35rem .6rem; text-align:left; }
 kbd { background:#eee; border:1px solid #bbb; border-bottom-width:2px; border-radius:4px; padding:0 .35em; }
 @media (prefers-color-scheme: dark) { :root { --ink:#eee; --bg:#16181d; --card:#1f222a; --line:#444; } .note{color:#111} .honest{color:#111} .evidence{background:#111} }
+
+/* ---- v2: scan panel, staff notation, direct editing ---- */
+.scan-staff-layout { display:flex; gap:1rem; align-items:flex-start; flex-wrap:wrap; }
+.scan-panel { flex: 0 1 300px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:.8rem; }
+.staff-panel { flex: 1 1 520px; min-width:320px; }
+.scan-label { display:inline-block; font-weight:600; border:1px solid #666; border-radius:6px; padding:.35rem .8rem; cursor:pointer; background:#fff; color:#111; }
+.scan-label input[type="file"] { display:block; margin-top:.4rem; font-weight:400; }
+.scan-area { margin-top:.7rem; border:2px dashed var(--line); border-radius:6px; min-height:160px; display:flex; align-items:center; justify-content:center; padding:.5rem; background:#fafafa; }
+.scan-area img { max-width:100%; height:auto; display:block; }
+.scan-placeholder { color:#555; text-align:center; font-size:.9em; }
+.scan-caption { font-size:.85em; color:#444; }
+.staff-svg { position:relative; overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:6px; padding:.3rem; }
+.staff-part h4 { margin:.6rem 0 .2rem; }
+.vf-note { cursor:pointer; }
+.vf-note:hover path, .vf-note:hover ellipse { fill:#33507e; stroke:#33507e; }
+.vf-selected path, .vf-selected ellipse, .vf-selected rect { fill:#c2255c !important; stroke:#c2255c !important; }
+.note-hitbox { position:absolute; cursor:pointer; background:transparent; z-index:5; }
+.note-hitbox:hover { outline:2px dashed #33507e; }
+.note-hitbox.selected { outline:3px solid #c2255c; }
+.fallback-msg { background:#fff4e5; border-left:4px solid var(--amber); padding:.6rem .8rem; }
+#edit-panel { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:.8rem; }
+.edit-info { margin:.2rem 0 .6rem; }
+.edit-actions button:disabled { opacity:.45; cursor:not-allowed; }
+.tone-switcher { margin:.4rem 0; }
+.tone-switcher button.active { background:#33507e; color:#fff; }
+.edit-note { font-size:.88em; color:#444; }
+#edit-log { margin:.4rem 0 0 1.2rem; padding:0; }
+#edit-log li { margin:.2rem 0; }
+#edit-log:empty::after { content:"（まだ編集はありません）"; color:#666; font-size:.9em; }
+@media (prefers-color-scheme: dark) { .scan-area{background:#22242c} .scan-placeholder{color:#aaa} .scan-caption{color:#bbb} .edit-note{color:#bbb} .staff-svg{color:#111} }
