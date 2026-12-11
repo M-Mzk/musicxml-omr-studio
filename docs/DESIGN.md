@@ -56,3 +56,43 @@ by repair_mode while the list is sorted by priority.
 - **No editing of the canonical sample.** The Phase 2.1 arrangement panel is
   visually and architecturally a separate branch: it reads one chord and
   computes new written pitches; it has no write path back to the score.
+
+## v2 — direct manipulation on the staff itself
+
+v1's review happened in *list space*: the score was a measure grid and the
+issues were cards. That was a deliberate Stage 1 stance (analyze is
+read-only), but it is not how musicians think about corrections. v2 moves
+the MANUAL box onto the notation itself, while keeping the v1 adjudication
+layer (three boxes, two axes, approve/reject) underneath it, unchanged.
+
+**Direct manipulation (Shneiderman).** The three classic requirements —
+continuous representation of the objects of interest, physical actions
+instead of complex syntax, and rapid incremental reversible operations
+with immediate feedback — map onto the staff as follows: the object of
+work is the note *as notation* (a notehead on a line, in a measure), the
+action is clicking that notehead and pressing 「音高を上げる」, and the
+feedback loop is edit → re-render → QA re-run → issue list refresh, all
+in the same view. There is no mode in which an edit is "pending
+somewhere else": if the dangling tie is fixed, its issue card disappears
+and the edit log records the resolution.
+
+**Why notation space, not list space, matters for music.** A pitch error
+is not primarily a row in a table; it is a wrong *place* — a notehead one
+line too low, a gap at the end of a bar. Spatial/gestalt properties of
+notation (grouping by proximity, contour, alignment across staves) are
+how readers actually detect many errors, and dual coding (Paivio) is
+stronger when the verbal channel (the issue card: rule, location,
+evidence) and the spatial channel (the note in its measure, next to the
+source scan) point at the same object. That is why v2 puts the scan
+panel and the staff side by side and makes the staff itself the editing
+surface, instead of adding an "edit" form next to the list.
+
+**What v2 is not.** This is still a demo over a small, self-composed
+sample: it renders and edits that sample's constructs (single voice per
+part, chords, ties, one slur), not arbitrary OMR output. Rendering is
+VexFlow in the browser; no recognition happens here, the repository's
+canonical sample file is never modified (edits live on an in-browser
+copy and leave only via the explicit MusicXML download), and the Stage
+1 contract is intact — analyze stays read-only in the Python tool, the
+AUTO whitelist stays empty, and approve/reject decisions are recorded,
+never applied. v2 changes *where the human works*, not *who decides*.
