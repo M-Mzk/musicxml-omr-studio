@@ -7,3 +7,6 @@ issues.json
 venv/
 dist/
 *.egg-info/
+.venv-homr/
+.venv/
+experiments/exp001_out/raw/system1_m1-8_300dpi.png
