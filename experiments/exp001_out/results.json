@@ -1,0 +1,236 @@
+{
+  "experiment": "EXP-001",
+  "image": "data/exp001/system1_m1-8_300dpi.png",
+  "reference": "data/exp001/reference_m1-8.musicxml",
+  "omr": {
+    "status": "reused-existing",
+    "raw": "experiments/exp001_out/raw/homr_raw.musicxml",
+    "engine": "homr",
+    "version": "1.0.0"
+  },
+  "raw_musicxml": "experiments/exp001_out/raw/homr_raw.musicxml",
+  "qa_raw": {
+    "issue_count": 4,
+    "issues": [
+      {
+        "id": "iss-e52048df7970",
+        "rule": "measure_fill_overlap",
+        "review_priority": "RED",
+        "repair_mode": "MANUAL",
+        "location": {
+          "part": "P4",
+          "measure": "3",
+          "staff": "1",
+          "voice": "1",
+          "onset": "7/2"
+        },
+        "evidence": {
+          "expected_fill": "3",
+          "actual_fill": "7/2",
+          "difference": "1/2",
+          "printed_rests": 0,
+          "hidden_rests": 0
+        },
+        "message": "Measure fill is 7/2 quarters, expected 3 (overlap of 1/2). Printed rests: 0; hidden rests: 0. Not auto-filled (DR-007)."
+      },
+      {
+        "id": "iss-f00d01f5b25f",
+        "rule": "measure_fill_gap",
+        "review_priority": "RED",
+        "repair_mode": "MANUAL",
+        "location": {
+          "part": "P4",
+          "measure": "4",
+          "staff": "1",
+          "voice": "1",
+          "onset": "2"
+        },
+        "evidence": {
+          "expected_fill": "3",
+          "actual_fill": "2",
+          "difference": "-1",
+          "printed_rests": 3,
+          "hidden_rests": 0
+        },
+        "message": "Measure fill is 2 quarters, expected 3 (gap of 1). Printed rests: 3; hidden rests: 0. Not auto-filled (DR-007)."
+      },
+      {
+        "id": "iss-46b266a4188d",
+        "rule": "measure_fill_overlap",
+        "review_priority": "RED",
+        "repair_mode": "MANUAL",
+        "location": {
+          "part": "P4",
+          "measure": "5",
+          "staff": "1",
+          "voice": "1",
+          "onset": "7/2"
+        },
+        "evidence": {
+          "expected_fill": "3",
+          "actual_fill": "7/2",
+          "difference": "1/2",
+          "printed_rests": 3,
+          "hidden_rests": 0
+        },
+        "message": "Measure fill is 7/2 quarters, expected 3 (overlap of 1/2). Printed rests: 3; hidden rests: 0. Not auto-filled (DR-007)."
+      },
+      {
+        "id": "iss-a3302e557ae3",
+        "rule": "measure_fill_gap",
+        "review_priority": "RED",
+        "repair_mode": "MANUAL",
+        "location": {
+          "part": "P4",
+          "measure": "6",
+          "staff": "1",
+          "voice": "1",
+          "onset": "2"
+        },
+        "evidence": {
+          "expected_fill": "3",
+          "actual_fill": "2",
+          "difference": "-1",
+          "printed_rests": 0,
+          "hidden_rests": 0
+        },
+        "message": "Measure fill is 2 quarters, expected 3 (gap of 1). Printed rests: 0; hidden rests: 0. Not auto-filled (DR-007)."
+      }
+    ]
+  },
+  "compare_raw_vs_reference": {
+    "candidate_events": 93,
+    "reference_events": 93,
+    "tp": 81,
+    "fp": 12,
+    "fn": 12,
+    "precision": 0.8709677419354839,
+    "recall": 0.8709677419354839,
+    "f1": 0.8709677419354839,
+    "per_part": {
+      "0": {
+        "tp": 27,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 27,
+        "reference_events": 27
+      },
+      "1": {
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 22,
+        "reference_events": 22
+      },
+      "2": {
+        "tp": 24,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 24,
+        "reference_events": 24
+      },
+      "3": {
+        "tp": 8,
+        "fp": 12,
+        "fn": 12,
+        "candidate_events": 20,
+        "reference_events": 20
+      }
+    },
+    "match_key": "part_index, measure_ordinal, onset(Fraction), pitch(step,alter,octave), duration(Fraction)"
+  },
+  "correction": {
+    "method": "TADR (type-anchored duration repair)",
+    "changes": [],
+    "change_count": 0,
+    "unresolved": [
+      {
+        "part": "P4",
+        "measure": "3",
+        "staff": "1",
+        "voice": "1",
+        "fill": "7/2",
+        "expected": "3",
+        "reason": "fill violated but no type/duration disagreement"
+      },
+      {
+        "part": "P4",
+        "measure": "4",
+        "staff": "1",
+        "voice": "1",
+        "fill": "2",
+        "expected": "3",
+        "reason": "fill violated but no type/duration disagreement"
+      },
+      {
+        "part": "P4",
+        "measure": "5",
+        "staff": "1",
+        "voice": "1",
+        "fill": "7/2",
+        "expected": "3",
+        "reason": "fill violated but no type/duration disagreement"
+      },
+      {
+        "part": "P4",
+        "measure": "6",
+        "staff": "1",
+        "voice": "1",
+        "fill": "2",
+        "expected": "3",
+        "reason": "fill violated but no type/duration disagreement"
+      }
+    ],
+    "input": "homr_raw.musicxml",
+    "output": "corrected.musicxml"
+  },
+  "qa_corrected": {
+    "issue_count": 4
+  },
+  "compare_corrected_vs_reference": {
+    "candidate_events": 93,
+    "reference_events": 93,
+    "tp": 81,
+    "fp": 12,
+    "fn": 12,
+    "precision": 0.8709677419354839,
+    "recall": 0.8709677419354839,
+    "f1": 0.8709677419354839,
+    "per_part": {
+      "0": {
+        "tp": 27,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 27,
+        "reference_events": 27
+      },
+      "1": {
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 22,
+        "reference_events": 22
+      },
+      "2": {
+        "tp": 24,
+        "fp": 0,
+        "fn": 0,
+        "candidate_events": 24,
+        "reference_events": 24
+      },
+      "3": {
+        "tp": 8,
+        "fp": 12,
+        "fn": 12,
+        "candidate_events": 20,
+        "reference_events": 20
+      }
+    },
+    "match_key": "part_index, measure_ordinal, onset(Fraction), pitch(step,alter,octave), duration(Fraction)"
+  },
+  "timing_probe": {
+    "input": "data/exp001/system1_m1-8_300dpi.png",
+    "inference_seconds_cached_models": 22.3,
+    "note": "Separate timed re-run of the homr CLI on the identical input (checkpoints cached); output was event-identical to the first run (compare F1 = 1.000). First-ever run including ~129 MB checkpoint download: approx. 95 s end-to-end."
+  }
+}
