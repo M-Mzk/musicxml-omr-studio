@@ -30,6 +30,12 @@ RULE_CLASS = {
     "missing_key_signature": ("AMBER", "UNCLASSIFIED"),
     "missing_clef": ("AMBER", "UNCLASSIFIED"),
     "missing_divisions": ("RED", "UNCLASSIFIED"),
+    # Arrangement (Phase 2 derivative branch): the tool flags, a human
+    # arranger decides. An out-of-range note is never silently
+    # octave-shifted, so its repair mode is MANUAL, never AUTO.
+    "arrange_out_of_range": ("RED", "MANUAL"),
+    "arrange_unplaceable_pitch": ("RED", "MANUAL"),
+    "arrange_key_signature_out_of_range": ("RED", "MANUAL"),
 }
 
 
