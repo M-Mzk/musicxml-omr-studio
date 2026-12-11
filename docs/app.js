@@ -603,7 +603,7 @@ function clefName(part){
   return "treble";
 }
 const REST_KEY = { treble: "b/4", bass: "d/3", alto: "b/3", tenor: "d/4" };
-const KEY_SIG = { "-7": "Cb", "-6": "Gb", "-5": "Db", "-4": "Ab", "-3": "Eb", "-2": "Bb", "-1": "Bb",
+const KEY_SIG = { "-7": "Cb", "-6": "Gb", "-5": "Db", "-4": "Ab", "-3": "Eb", "-2": "Bb", "-1": "F",
                   "0": "C", "1": "G", "2": "D", "3": "A", "4": "E", "5": "B", "6": "F#", "7": "C#" };
 const DUR_LETTER = { whole: "w", half: "h", quarter: "q", eighth: "8", "16th": "16", "32nd": "32", "64th": "64" };
 
@@ -1124,42 +1124,206 @@ function initKeyboard(){
   });
 }
 
-/* ---- Phase 2.1 arrangement: divisi + DCT saxophone transpositions (derivative branch only) ---- */
-function parseNote(name){ const m = name.match(/^([A-G])([#b]?)(-?\d)$/); return { step: m[1], alter: m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0, octave: +m[3] }; }
-function noteName(step, alter, octave){ return step + (alter > 0 ? "#".repeat(alter) : alter < 0 ? "b".repeat(-alter) : "") + octave; }
-function writtenFromConcert(concert, tuple){
-  const [dia, chrom, oct] = tuple;
-  const n = parseNote(concert);
-  const midi = (n.octave + 1) * 12 + NATURAL[n.step] + n.alter;
-  const writtenMidi = midi - (chrom + 12 * oct);
-  const pos = n.octave * 7 + STEPS.indexOf(n.step) - dia;
-  const step = STEPS[((pos % 7) + 7) % 7];
-  for (const octave of [Math.floor(pos / 7), Math.floor(pos / 7) + 1, Math.floor(pos / 7) - 1]){
-    const alter = writtenMidi - ((octave + 1) * 12 + NATURAL[step]);
-    if (alter >= -2 && alter <= 2) return noteName(step, alter, octave);
-  }
-  return step + "?";
+/* ---- ARR-001 arrangement view (Phase 2 derivative branch) ----
+   Shows the REAL output of `python -m musicxml_qa arrange`
+   (data/arranged_sax_quartet.musicxml, generated from the EXP-001
+   reference by experiments/run_arr001.py) next to the original string
+   quartet, with the mapping table and range flags from
+   data/arrangement_summary.json. Mechanical transposition mapping —
+   not artistic arranging; the canonical file is never modified. The
+   v2 panel's chord-divisi toy was retired; its DCT triples survive as
+   the <transpose> data of the real arranger. */
+const ARRANGEMENT_FALLBACK = {
+  experiment: "ARR-001", target_label: "Saxophone Quartet (SATB)",
+  pitched_notes_total: 93, issue_count: 0, issues: [],
+  analyze_arranged_issue_count: 0,
+  mapping: [
+    { source_part: "P1", source_name: "Violin 1", instrument_name: "Soprano Saxophone",
+      dct: { diatonic: -1, chromatic: -2, octave_change: 0 },
+      concert_key_fifths: -1, written_key_fifths: 1,
+      written_range: { low: "Bb3", high: "F6" }, pitched_notes: 27, out_of_range: 0 },
+    { source_part: "P2", source_name: "Violin 2", instrument_name: "Alto Saxophone",
+      dct: { diatonic: -5, chromatic: -9, octave_change: 0 },
+      concert_key_fifths: -1, written_key_fifths: 2,
+      written_range: { low: "Bb3", high: "F6" }, pitched_notes: 22, out_of_range: 0 },
+    { source_part: "P3", source_name: "Viola", instrument_name: "Tenor Saxophone",
+      dct: { diatonic: -1, chromatic: -2, octave_change: -1 },
+      concert_key_fifths: -1, written_key_fifths: 1,
+      written_range: { low: "Bb3", high: "F6" }, pitched_notes: 24, out_of_range: 0 },
+    { source_part: "P4", source_name: "Violoncello", instrument_name: "Baritone Saxophone",
+      dct: { diatonic: -5, chromatic: -9, octave_change: -1 },
+      concert_key_fifths: -1, written_key_fifths: 2,
+      written_range: { low: "A3", high: "F6" }, pitched_notes: 20, out_of_range: 0 }
+  ]
+};
+const KEY_MAJOR_NAME = { "-7": "Cb", "-6": "Gb", "-5": "Db", "-4": "Ab", "-3": "Eb",
+                         "-2": "Bb", "-1": "F", "0": "C", "1": "G", "2": "D",
+                         "3": "A", "4": "E", "5": "B", "6": "F#", "7": "C#" };
+function keyLabel(fifths){
+  if (fifths === null || fifths === undefined) return "—";
+  return `${KEY_MAJOR_NAME[String(fifths)] || "?"} (${fifths > 0 ? "+" : ""}${fifths})`;
 }
-function renderArrangement(){
-  /* Concert chord tones from the sample chord (C-E-G), split as divisi. */
-  const plan = [
-    ["Soprano sax (B♭)", "G4", [-1, -2, 0]],
-    ["Alto sax (E♭)", "E4", [-5, -9, 0]],
-    ["Tenor sax (B♭)", "C4", [-1, -2, -1]],
-    ["Baritone sax (E♭)", "G3", [-5, -9, -1]]
-  ];
-  const rows = plan.map(([inst, concert, tuple]) =>
-    `<tr><td>${inst}</td><td>${concert}</td><td>(${tuple.join(", ")})</td><td><strong>${writtenFromConcert(concert, tuple)}</strong></td></tr>`).join("");
-  document.getElementById("arrangement").innerHTML =
-    `<table><thead><tr><th>Part</th><th>Concert pitch (C major triad tones)</th><th>Transpose (diatonic, chromatic, octave)</th><th>Written pitch</th></tr></thead><tbody>${rows}</tbody></table>
-     <p>Derivative Phase 2.1 experiment only — the score displayed above is never modified by this panel.</p>`;
+
+function renderArrangementSummary(summary){
+  const host = document.getElementById("arrangement-mapping");
+  if (host && summary && summary.mapping){
+    host.innerHTML = "";
+    const table = document.createElement("table");
+    table.className = "arr-table";
+    const head = document.createElement("thead");
+    head.innerHTML = "<tr><th>原パート</th><th>編曲先</th><th>DCT (diatonic, chromatic, octave)</th>" +
+                     "<th>調号（実音 → 記譜）</th><th>記譜音域</th><th>音符数</th><th>音域外</th></tr>";
+    table.appendChild(head);
+    const body = document.createElement("tbody");
+    for (const m of summary.mapping){
+      const tr = document.createElement("tr");
+      const cells = [
+        `${m.source_name} (${m.source_part})`, m.instrument_name,
+        `(${m.dct.diatonic}, ${m.dct.chromatic}, ${m.dct.octave_change})`,
+        `${keyLabel(m.concert_key_fifths)} → ${keyLabel(m.written_key_fifths)}`,
+        `${m.written_range.low}–${m.written_range.high}`,
+        String(m.pitched_notes),
+        m.out_of_range ? `${m.out_of_range} 件` : "なし"
+      ];
+      cells.forEach((text, ci) => {
+        const td = document.createElement("td");
+        td.textContent = text;
+        if (ci === 6 && m.out_of_range) td.className = "arr-flag-cell";
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    }
+    table.appendChild(body);
+    host.appendChild(table);
+  }
+  const flags = document.getElementById("arrangement-flags");
+  if (flags && summary){
+    flags.innerHTML = "";
+    const issues = summary.issues || [];
+    if (!issues.length){
+      const ok = document.createElement("p");
+      ok.className = "arr-flags-ok";
+      ok.textContent = `音域外フラグ：0 件（${summary.experiment} 実測）。全 ${summary.pitched_notes_total} 音が` +
+        `各楽器の記譜音域に収まりました。編曲後のファイルへの Stage 1 QA も ${summary.analyze_arranged_issue_count} 件です。`;
+      flags.appendChild(ok);
+    } else {
+      const title = document.createElement("div");
+      title.className = "label";
+      title.textContent = `Range flags · 音域外（${issues.length} 件 — 自動では直しません）`;
+      flags.appendChild(title);
+      const ul = document.createElement("ul");
+      ul.className = "arr-flags-list";
+      for (const issue of issues){
+        const li = document.createElement("li");
+        li.textContent = `[${issue.review_priority} / ${issue.repair_mode}] ${issue.rule} — ` +
+          `${issue.location.part} m.${issue.location.measure}: ${issue.message}`;
+        ul.appendChild(li);
+      }
+      flags.appendChild(ul);
+    }
+  }
+}
+
+/* Read-only staff rendering for the arrangement view: same VexFlow
+   machinery as the main staff (groupNotes / makeStaveNote / drawTies),
+   but no click handlers, no edit state, no overlays. */
+function renderReadOnlyStaff(host, model){
+  if (!host) return;
+  const VF = vexFlowGlobal();
+  if (!VF || !model){
+    host.innerHTML = "";
+    const p = document.createElement("p");
+    p.className = "fallback-msg";
+    p.textContent = VF ? "譜面データを読み込めませんでした。"
+                       : "VexFlow の読み込みに失敗したため、この譜面は表示できません。";
+    host.appendChild(p);
+    return;
+  }
+  try {
+    host.innerHTML = "";
+    model.parts.forEach(part => {
+      const wrap = document.createElement("div"); wrap.className = "staff-part";
+      const head = document.createElement("div"); head.className = "staff-head";
+      const first = part.measures.length ? part.measures[0].number : "1";
+      const last = part.measures.length ? part.measures[part.measures.length - 1].number : first;
+      head.innerHTML = `<span class="part"></span><span class="pg">m. ${first}–${last}</span>`;
+      head.querySelector(".part").textContent = `${partLabel(part)} (${part.id})`;
+      wrap.appendChild(head);
+      host.appendChild(wrap);
+      for (let rowStart = 0; rowStart < part.measures.length; rowStart += MEASURES_PER_ROW){
+        const rowMeasures = part.measures.slice(rowStart, rowStart + MEASURES_PER_ROW);
+        const widths = rowMeasures.map((_, ri) => (rowStart + ri === 0 ? 330 : 250));
+        const totalW = widths.reduce((a, b) => a + b, 0) + 10;
+        const div = document.createElement("div"); div.className = "staff-svg";
+        wrap.appendChild(div);
+        const renderer = new VF.Renderer(div, VF.Renderer.Backends.SVG);
+        renderer.resize(totalW, 150);
+        const ctx = renderer.getContext();
+        let x = 5;
+        rowMeasures.forEach((meas, ri) => {
+          const mi = rowStart + ri;
+          const stave = new VF.Stave(x, 28, widths[ri]);
+          if (mi === 0){
+            stave.addClef(clefName(part));
+            const sig = part.attributes ? KEY_SIG[String(part.attributes.fifths)] : null;
+            if (sig && part.attributes.hasKey){ try { stave.addKeySignature(sig); } catch (e) { /* decorative */ } }
+            if (part.attributes) stave.addTimeSignature(`${part.attributes.beats}/${part.attributes.beatType}`);
+          }
+          stave.setContext(ctx).draw();
+          const groups = groupNotes(meas.notes);
+          const vfNotes = groups.map(g => makeStaveNote(VF, part, meas, g));
+          if (vfNotes.length){
+            const voice = new VF.Voice({
+              num_beats: part.attributes ? part.attributes.beats : 4,
+              beat_value: part.attributes ? part.attributes.beatType : 4
+            }).setStrict(false);
+            voice.addTickables(vfNotes);
+            new VF.Formatter().joinVoices([voice]).format([voice], widths[ri] - 70);
+            voice.draw(ctx, stave);
+            drawTies(VF, ctx, meas, groups, vfNotes);
+          }
+          x += widths[ri];
+        });
+      }
+    });
+  } catch (err){
+    console.error(err);
+    host.innerHTML = "";
+    const p = document.createElement("p");
+    p.className = "fallback-msg";
+    p.textContent = "五線譜の描画に失敗しました（" + err.message + "）。";
+    host.appendChild(p);
+  }
+}
+
+async function loadArrangement(){
+  try {
+    const res = await fetch("data/arrangement_summary.json");
+    if (res.ok) renderArrangementSummary(await res.json());
+  } catch (e) { /* fallback summary already painted */ }
+  const load = async url => {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const parsed = parseScoreXml(await res.text());
+    return parsed ? normalizePartNames(parsed) : null;
+  };
+  try {
+    renderReadOnlyStaff(document.getElementById("arr-orig-staff"),
+                         await load("data/reference_m1-8.musicxml"));
+    renderReadOnlyStaff(document.getElementById("arr-staff"),
+                         await load("data/arranged_sax_quartet.musicxml"));
+  } catch (e) {
+    renderReadOnlyStaff(document.getElementById("arr-orig-staff"), null);
+    renderReadOnlyStaff(document.getElementById("arr-staff"), null);
+  }
 }
 
 function init(){
   renderStaff();
   renderEditPanel();
   recomputeIssues(false);
-  renderArrangement();
+  renderArrangementSummary(ARRANGEMENT_FALLBACK);  /* instant paint, replaced by loadArrangement */
+  loadArrangement();
   initTabs();
   initExport();
   initKeyboard();
