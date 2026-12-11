@@ -1,0 +1,123 @@
+{
+  "experiment": "ARR-001",
+  "target": "sax-quartet",
+  "target_label": "Saxophone Quartet (SATB)",
+  "source": "data/exp001/reference_m1-8.musicxml (Beethoven Op.18 No.1, mm.1-8, OpenScore CC0)",
+  "arranged_file": "data/arranged_sax_quartet.musicxml",
+  "method": "mechanical transposition mapping (Phase 2 derivative branch)",
+  "honesty": "This is mechanical transposition + range validation, not artistic arranging: no re-voicing, no octave displacement.",
+  "mapping": [
+    {
+      "source_part": "P1",
+      "source_name": "Violin 1",
+      "instrument": "soprano-saxophone",
+      "instrument_name": "Soprano Saxophone",
+      "dct": {
+        "diatonic": -1,
+        "chromatic": -2,
+        "octave_change": 0
+      },
+      "interval": {
+        "diatonic_steps": 1,
+        "semitones": 2
+      },
+      "concert_key_fifths": -1,
+      "written_key_fifths": 1,
+      "clef": {
+        "sign": "G",
+        "line": 2
+      },
+      "written_range": {
+        "low": "Bb3",
+        "high": "F6"
+      },
+      "pitched_notes": 27,
+      "out_of_range": 0
+    },
+    {
+      "source_part": "P2",
+      "source_name": "Violin 2",
+      "instrument": "alto-saxophone",
+      "instrument_name": "Alto Saxophone",
+      "dct": {
+        "diatonic": -5,
+        "chromatic": -9,
+        "octave_change": 0
+      },
+      "interval": {
+        "diatonic_steps": 5,
+        "semitones": 9
+      },
+      "concert_key_fifths": -1,
+      "written_key_fifths": 2,
+      "clef": {
+        "sign": "G",
+        "line": 2
+      },
+      "written_range": {
+        "low": "Bb3",
+        "high": "F6"
+      },
+      "pitched_notes": 22,
+      "out_of_range": 0
+    },
+    {
+      "source_part": "P3",
+      "source_name": "Viola",
+      "instrument": "tenor-saxophone",
+      "instrument_name": "Tenor Saxophone",
+      "dct": {
+        "diatonic": -1,
+        "chromatic": -2,
+        "octave_change": -1
+      },
+      "interval": {
+        "diatonic_steps": 8,
+        "semitones": 14
+      },
+      "concert_key_fifths": -1,
+      "written_key_fifths": 1,
+      "clef": {
+        "sign": "G",
+        "line": 2
+      },
+      "written_range": {
+        "low": "Bb3",
+        "high": "F6"
+      },
+      "pitched_notes": 24,
+      "out_of_range": 0
+    },
+    {
+      "source_part": "P4",
+      "source_name": "Violoncello",
+      "instrument": "baritone-saxophone",
+      "instrument_name": "Baritone Saxophone",
+      "dct": {
+        "diatonic": -5,
+        "chromatic": -9,
+        "octave_change": -1
+      },
+      "interval": {
+        "diatonic_steps": 12,
+        "semitones": 21
+      },
+      "concert_key_fifths": -1,
+      "written_key_fifths": 2,
+      "clef": {
+        "sign": "G",
+        "line": 2
+      },
+      "written_range": {
+        "low": "A3",
+        "high": "F6"
+      },
+      "pitched_notes": 20,
+      "out_of_range": 0
+    }
+  ],
+  "pitched_notes_total": 93,
+  "issues": [],
+  "issue_count": 0,
+  "analyze_arranged_issue_count": 0
+}
