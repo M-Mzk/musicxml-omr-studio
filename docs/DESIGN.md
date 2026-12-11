@@ -1,5 +1,88 @@
 # DESIGN — HCI rationale for the Review UI
 
+## v3 — “Paper”: a designed light theme on real experiment data
+
+v3 is a visual and data rebuild of the demo. The canonical appearance is
+**Design Spec v1.0 “Paper”** (`design/DESIGN_SPEC.md` + `design/tokens.css`
++ `design/preview.html` in the repository root); this section records how
+the demo implements it and why. Where this section and the spec disagree,
+the spec wins.
+
+### The design system (tokens, copied verbatim into `docs/style.css`)
+
+- **Desk / paper**: `--paper #F6F1E7` (warm off-white) is the app
+  background; cards are `--surface #FFFDF7`; **pure white
+  (`--surface-pure #FFFFFF`) is reserved for the score sheet itself**, so
+  the eye always knows where the music is. The interface is a quiet desk;
+  the score is a sheet of paper lying on it.
+- **Ink**: `--ink #1F2A44` (ink navy, ≈12.6:1 on paper), `--ink-2
+  #4A556E` secondary, `--ink-3 #79809A` captions only.
+- **One accent**: `--accent #2E4A8F` ultramarine ink — primary action,
+  links, selection ring, focus. Used at most twice per screen region.
+- **Priority colours are earthy and muted**, so they sit *inside* the
+  palette instead of shouting over it: RED `--red #A4443C` (terracotta,
+  要確認）, AMBER `--amber #9A6B1F` (ochre, 注意）, GREEN `--green #4A7A52`
+  (sage, 速見）, each with `-ink`/`-bg` tokens. Priority is **never colour
+  alone**: shape (▲/●) + text label + left border on every use.
+- **Type**: display/headings in **Fraunces** with a Mincho stack
+  (`"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif`) — the
+  register of printed music in Japanese; UI in **Inter** with
+  `"Hiragino Kaku Gothic ProN"` etc.; evidence/mono in IBM Plex Mono.
+  Body line-height **1.65** (Japanese needs it), tabular numerals for
+  measures and metrics.
+- **Shape/elevation**: 8pt spacing scale, radius 6/10/14 (inputs / cards /
+  the sheet), warm low “paper” shadows (`--shadow-card`, `--shadow-paper`),
+  hairline borders (`--line #E2D9C6`) instead of boxes-within-boxes.
+- **No dark-mode inversion.** The `prefers-color-scheme: dark` block that
+  cheapened v2 is deleted and must not return; a future dark theme gets
+  its own designed token set, never a media-query flip.
+
+### The two-worlds rule (MuseScore)
+
+Notation is **never tinted**: VexFlow glyphs stay black on the white
+sheet. Colour lives only in the surrounding UI chrome — the selection
+ring around a clicked note and the measure highlight behind a flagged
+measure are HTML overlays *on* the sheet, not recoloured notation.
+MuseScore Studio keeps the score black-on-white “like a printed page”
+and puts colour in its chrome; v3 adopts exactly that split.
+
+### Layout rationale (notation-first, minimal chrome)
+
+- Conventions borrowed deliberately: **MuseScore / Dorico** — the
+  notation canvas is the protagonist, chrome recedes, spacing follows a
+  disciplined rhythm, and task modes are separated (review the measured
+  issues → edit on the staff → export), never all shouting at once;
+  **Soundslice** — issues are anchored *on* the staff (clicking an issue
+  card highlights its measure and scrolls to it), not only in a side
+  list; **Flat.io / Noteflight** — document-like page-on-desk
+  composition, web-native lightness, friendly empty states.
+- The stage is two sheets side by side (stacking under 1024px): the
+  **source scan** (the real 300 dpi system image, OpenScore CC0) and the
+  **rendered staff**, with source tabs (OMR raw / Reference / corrected)
+  so source and result can be compared without leaving the page — the
+  side-by-side source/result pairing is the review gesture itself.
+- Measured metrics are quiet stat cards in the header zone, every number
+  labelled “EXP-001 measured” and linked to the experiment report; the
+  demoted v2 adjudication layer (three boxes, live issue list,
+  arrangement panel) sits below a divider in muted styling, because the
+  *measured* story comes first.
+
+### Real data, honest rendering
+
+v3 runs on EXP-001's real files (`docs/data/`): homr 1.0.0's raw output
+on Beethoven Op.18 No.1 (system 1, m.1–8), the OpenScore reference, and
+the pipeline's corrected output, plus the measured summary
+(F1 = Precision = Recall = 0.871; 4 QA issues, all in the cello). The
+staff rendering is a **reading aid, not engraved output**: VexFlow
+re-flows the MusicXML in the browser (4 measures per row, per-part
+staves, clefs/keys read from each file) and makes no claim to reproduce
+the source edition's layout, beaming, or spacing. No OMR runs in the
+browser; edits act on an in-browser copy and leave only via the explicit
+MusicXML download.
+
+---
+
+
 The review UI is where this project succeeds or fails: the analyzer can find
 problems, but a tired human must judge them quickly without being misled.
 Every design decision below maps an established HCI principle to a concrete
