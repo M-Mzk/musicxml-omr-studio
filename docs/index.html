@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MusicXML OMR Studio — Stage 1 Review Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>MusicXML OMR Studio</h1>
+  <p class="tagline">OMR-agnostic × Agent-agnostic × MusicXML-native — Stage 1 read-only QA + HCI review demo</p>
+  <p class="honest">Honest status: this page reviews issues produced by the Python Stage 1 analyzer
+  (<code>python -m musicxml_qa analyze</code>) on an original seeded sample. No OMR model runs in the
+  browser, and nothing here modifies the canonical sample. See <a href="DESIGN.md">DESIGN.md</a> and
+  <a href="ROADMAP.md">ROADMAP.md</a>.</p>
+</header>
+
+<main>
+  <section aria-labelledby="score-h">
+    <h2 id="score-h">Score (sample, rendered as a measure grid)</h2>
+    <p>Each block is one note/rest; width is proportional to its exact rational duration.
+    Chord tones share an onset. This is a reading aid, not engraved notation.</p>
+    <div id="score"></div>
+  </section>
+
+  <section aria-labelledby="boxes-h">
+    <h2 id="boxes-h">The three boxes (repair_mode axis)</h2>
+    <p>Priority (RED / AMBER / GREEN — how closely to look) and repair mode (how a fix would be made)
+    are <strong>separate axes</strong>; both are shown on every issue.</p>
+    <div class="boxes">
+      <div class="box" id="box-auto"><h3>AUTO — applied automatically</h3>
+        <p class="count" data-count></p>
+        <p>The AUTO whitelist is <strong>empty</strong> (Stage 1/2 contract). Nothing is ever
+        auto-applied in this demo; a patch type only earns AUTO after fixture/gold tests,
+        zero non-target diff, rollback and explicit human approval.</p>
+        <ul></ul></div>
+      <div class="box" id="box-approval"><h3>APPROVAL — candidate fix, human decides</h3>
+        <p class="count" data-count></p><ul></ul></div>
+      <div class="box" id="box-manual"><h3>MANUAL — human supplies the music</h3>
+        <p class="count" data-count></p>
+        <p>Example: a measure-fill gap is never filled with invented rests (DR-007).</p>
+        <ul></ul></div>
+    </div>
+    <p id="decision-summary" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="issues-h">
+    <h2 id="issues-h">Issues — sorted RED → AMBER → GREEN</h2>
+    <p>Keyboard: <kbd>j</kbd>/<kbd>k</kbd> move, <kbd>a</kbd> approve, <kbd>r</kbd> reject
+    (APPROVAL items). Colour is never the only signal — every priority carries a text label.
+    GREEN issues, when present, stay visible for a quick scan; they are not hidden.</p>
+    <ol id="issues"></ol>
+  </section>
+
+  <section aria-labelledby="arr-h">
+    <h2 id="arr-h">Arrangement panel — Phase 2.1 (separate derivative branch)</h2>
+    <p>This panel <strong>never modifies the canonical sample</strong>. It takes the C-major chord
+    (C–E–G) from Upper measure 3 of the sample, splits it as divisi for a saxophone quartet, and
+    computes each written pitch from the concert pitch using the DCT standard transpositions
+    (diatonic, chromatic, octave-change).</p>
+    <div id="arrangement"></div>
+  </section>
+</main>
+
+<footer><p>Sample: original, self-composed, MIT-licensed with the code. Model and score rights are
+separate — see the repository README.</p></footer>
+<script src="app.js"></script>
+</body>
+</html>
