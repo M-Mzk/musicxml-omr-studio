@@ -9,19 +9,50 @@
 <body>
 <header>
   <h1>MusicXML OMR Studio</h1>
-  <p class="tagline">OMR-agnostic × Agent-agnostic × MusicXML-native — Stage 1 read-only QA + HCI review demo</p>
-  <p class="honest">Honest status: this page reviews issues produced by the Python Stage 1 analyzer
-  (<code>python -m musicxml_qa analyze</code>) on an original seeded sample. No OMR model runs in the
-  browser, and nothing here modifies the canonical sample. See <a href="DESIGN.md">DESIGN.md</a> and
+  <p class="tagline">OMR-agnostic × Agent-agnostic × MusicXML-native — Stage 1 QA + direct-manipulation review demo (v2)</p>
+  <p class="honest">Honest status: the staff below is rendered in your browser from the seeded sample
+  MusicXML and can be edited <em>on an in-browser copy</em> — the sample file in the repository is never
+  changed, and no OMR model runs in the browser. Edits re-run the QA checks live; use the export button
+  to download your edited copy as MusicXML. See <a href="DESIGN.md">DESIGN.md</a> and
   <a href="ROADMAP.md">ROADMAP.md</a>.</p>
 </header>
 
 <main>
-  <section aria-labelledby="score-h">
-    <h2 id="score-h">Score (sample, rendered as a measure grid)</h2>
-    <p>Each block is one note/rest; width is proportional to its exact rational duration.
-    Chord tones share an onset. This is a reading aid, not engraved notation.</p>
-    <div id="score"></div>
+  <section aria-labelledby="staff-h">
+    <h2 id="staff-h">原譜スキャンと五線譜 (Scan &amp; staff notation)</h2>
+    <div class="scan-staff-layout">
+      <aside class="scan-panel" aria-labelledby="scan-h">
+        <h3 id="scan-h">原譜スキャン</h3>
+        <p>楽譜画像を選ぶとここに表示されます（画像はブラウザ内でのみ表示され、どこにも送信されません）。</p>
+        <label class="scan-label">スキャン画像を開く
+          <input type="file" id="scan-input" accept="image/*">
+        </label>
+        <div id="scan-area" class="scan-area">
+          <p class="scan-placeholder">ここに原譜スキャンが表示されます。<br>
+          サンプル譜のスキャン画像は同梱されていないため、実物のスキャンを照合する場合は
+          上のボタンから画像を選んでください。右の五線譜と見比べながら修正できます。</p>
+        </div>
+        <p id="scan-caption" class="scan-caption" aria-live="polite"></p>
+      </aside>
+      <div class="staff-panel">
+        <h3>五線譜（クリックして直接編集）</h3>
+        <p>音符をクリックすると選択され、下の「直接編集」パネルで直せます。
+        tie / slur の開始には五線譜上にテキストで印を付けています。</p>
+        <div id="staff"></div>
+        <div id="staff-fallback" hidden>
+          <p id="staff-fallback-msg" class="fallback-msg" role="alert"></p>
+          <div id="score"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="edit-h">
+    <h2 id="edit-h">直接編集 (Direct editing — MANUAL, made real)</h2>
+    <div id="edit-panel"><p>五線譜の音符をクリックすると、ここで直接編集できます。</p></div>
+    <p><button type="button" id="export-btn">編集後のMusicXMLをダウンロード</button></p>
+    <h3>修正ログ</h3>
+    <ol id="edit-log" aria-live="polite"></ol>
   </section>
 
   <section aria-labelledby="boxes-h">
@@ -39,14 +70,16 @@
         <p class="count" data-count></p><ul></ul></div>
       <div class="box" id="box-manual"><h3>MANUAL — human supplies the music</h3>
         <p class="count" data-count></p>
-        <p>Example: a measure-fill gap is never filled with invented rests (DR-007).</p>
+        <p>Example: a measure-fill gap is never filled with invented rests (DR-007).
+        In v2 you can fix it yourself in the staff above — lengthen a note/rest or
+        change a duration, and the issue disappears live.</p>
         <ul></ul></div>
     </div>
     <p id="decision-summary" aria-live="polite"></p>
   </section>
 
   <section aria-labelledby="issues-h">
-    <h2 id="issues-h">Issues — sorted RED → AMBER → GREEN</h2>
+    <h2 id="issues-h">Issues — sorted RED → AMBER → GREEN (recomputed live after edits)</h2>
     <p>Keyboard: <kbd>j</kbd>/<kbd>k</kbd> move, <kbd>a</kbd> approve, <kbd>r</kbd> reject
     (APPROVAL items). Colour is never the only signal — every priority carries a text label.
     GREEN issues, when present, stay visible for a quick scan; they are not hidden.</p>
@@ -65,6 +98,7 @@
 
 <footer><p>Sample: original, self-composed, MIT-licensed with the code. Model and score rights are
 separate — see the repository README.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
