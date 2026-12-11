@@ -1,0 +1,122 @@
+{
+  "branch": "derivative — the canonical/restoration input file is never modified",
+  "honesty": "This is mechanical transposition + range validation, not artistic arranging: no re-voicing, no octave displacement.",
+  "input": "reference_m1-8.musicxml",
+  "issue_count": 0,
+  "issues": [],
+  "mapping": [
+    {
+      "clef": {
+        "line": 2,
+        "sign": "G"
+      },
+      "concert_key_fifths": -1,
+      "dct": {
+        "chromatic": -2,
+        "diatonic": -1,
+        "octave_change": 0
+      },
+      "instrument": "soprano-saxophone",
+      "instrument_name": "Soprano Saxophone",
+      "interval": {
+        "diatonic_steps": 1,
+        "semitones": 2
+      },
+      "out_of_range": 0,
+      "pitched_notes": 27,
+      "source_name": "Violin 1",
+      "source_part": "P1",
+      "written_key_fifths": 1,
+      "written_range": {
+        "high": "F6",
+        "low": "Bb3"
+      }
+    },
+    {
+      "clef": {
+        "line": 2,
+        "sign": "G"
+      },
+      "concert_key_fifths": -1,
+      "dct": {
+        "chromatic": -9,
+        "diatonic": -5,
+        "octave_change": 0
+      },
+      "instrument": "alto-saxophone",
+      "instrument_name": "Alto Saxophone",
+      "interval": {
+        "diatonic_steps": 5,
+        "semitones": 9
+      },
+      "out_of_range": 0,
+      "pitched_notes": 22,
+      "source_name": "Violin 2",
+      "source_part": "P2",
+      "written_key_fifths": 2,
+      "written_range": {
+        "high": "F6",
+        "low": "Bb3"
+      }
+    },
+    {
+      "clef": {
+        "line": 2,
+        "sign": "G"
+      },
+      "concert_key_fifths": -1,
+      "dct": {
+        "chromatic": -2,
+        "diatonic": -1,
+        "octave_change": -1
+      },
+      "instrument": "tenor-saxophone",
+      "instrument_name": "Tenor Saxophone",
+      "interval": {
+        "diatonic_steps": 8,
+        "semitones": 14
+      },
+      "out_of_range": 0,
+      "pitched_notes": 24,
+      "source_name": "Viola",
+      "source_part": "P3",
+      "written_key_fifths": 1,
+      "written_range": {
+        "high": "F6",
+        "low": "Bb3"
+      }
+    },
+    {
+      "clef": {
+        "line": 2,
+        "sign": "G"
+      },
+      "concert_key_fifths": -1,
+      "dct": {
+        "chromatic": -9,
+        "diatonic": -5,
+        "octave_change": -1
+      },
+      "instrument": "baritone-saxophone",
+      "instrument_name": "Baritone Saxophone",
+      "interval": {
+        "diatonic_steps": 12,
+        "semitones": 21
+      },
+      "out_of_range": 0,
+      "pitched_notes": 20,
+      "source_name": "Violoncello",
+      "source_part": "P4",
+      "written_key_fifths": 2,
+      "written_range": {
+        "high": "F6",
+        "low": "A3"
+      }
+    }
+  ],
+  "method": "mechanical transposition mapping (Phase 2 derivative branch)",
+  "output": "beethoven_op18no1_sax_quartet.musicxml",
+  "pitched_notes_total": 93,
+  "target": "sax-quartet",
+  "target_label": "Saxophone Quartet (SATB)"
+}
